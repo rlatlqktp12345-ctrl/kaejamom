@@ -82,7 +82,7 @@
 <div class="sticky">
 <nav>
   <a class="brand" href="https://rlatlqktp12345-ctrl.github.io/kaejamom/">TALLY</a>
-  
+
 </nav>
 <header>
   <div class="top">
@@ -114,11 +114,12 @@
 
 <script>
 
+// 배 추가: ['선명','선사','터미널','특징'], 모양으로 한 줄씩 (줄 끝 쉼표 잊지 말기)
 const DATA = [
     ['TS PUSAN','TSL','BIT','입항→작업시작 약 : 1시간 30분,TS LINE SEAL확인,BIG DAMAGE 多'],
-    ['COSCO SHIPPING CAMELLIA','COS','BNCT','입항→작업시작 약 : 2시간']
-], ['ONE SPHERE','ONE','PNIT','DAMAGE 사소한거도 잡기,UNNO 없어도됨 수기가능 ,DG 통합라벨가능']
-] ;
+    ['COSCO SHIPPING CAMELLIA','COS','BNCT','입항→작업시작 약 : 2시간'],
+    ['ONE SPHERE','ONE','PNIT','DAMAGE 사소한거도 잡기,UNNO 없어도됨 수기가능 ,DG 통합라벨가능'],
+];
 
 const records = DATA.map(([ship, line, terminal, note]) => ({ ship, line, terminal, note }));
 let sortKey = 'ship', sortAsc = true;
