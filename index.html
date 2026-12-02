@@ -844,6 +844,16 @@
       /* 메뉴가 열린 카드는 hover/터치된 다른 카드(20)보다 항상 위로 */
     .terminal-card.is-open,
     .terminal-card:has(details[open]) { z-index: 100 !important; }
+      /* 기타 항만 접이식 */
+    .sec-etc { --accent: #475569; --accent-soft: #f1f5f9; }
+    .etc-wrap { margin-top: 16px; }
+    .etc-toggle { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; font-size: 1rem; -webkit-tap-highlight-color: transparent; }
+    .etc-toggle::-webkit-details-marker { display: none; }
+    .etc-toggle::marker { content: ""; }
+    .etc-toggle small { color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
+    .etc-arrow { transition: transform .2s; color: var(--muted); }
+    .etc-wrap[open] .etc-arrow { transform: rotate(180deg); }
+    .etc-wrap[open] .etc-toggle { margin-bottom: 16px; }
   </style>
 </head>
 <body>
@@ -1300,6 +1310,188 @@
 
     </div>
   </section>
+
+  <!-- ===================== 기타 항만 (접이식) ===================== -->
+  <details class="etc-wrap">
+    <summary class="etc-toggle">
+      <span><b>기타 항만</b> <small>인천 · 평택 · 군산 · 광양 · 울산</small></span>
+      <span class="etc-arrow" aria-hidden="true">▾</span>
+    </summary>
+    <section class="port-section sec-etc">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">OTHER PORTS</span>
+          <h2 id="etc" class="sec-title">기타 항만</h2>
+          <p class="sec-desc">부산 외 항만 컨테이너 터미널의 선석·작업 현황입니다.</p>
+        </div>
+        <span class="sec-badge">10 Terminals</span>
+      </div>
+
+    <div class="card-grid">
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">HJ</span>
+            <span class="card-meta">인천 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">HJIT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://esvc2.hjit.co.kr/HJIT/esvc/vessel/berthScheduleG?chkShape=Y" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://esvc2.hjit.co.kr/HJIT/esvc/vessel/vesselStatus" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">SN</span>
+            <span class="card-meta">인천 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">SNCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://snct.sun-kwang.co.kr/infoservice/webpage/vessel/vslScheduleChart.jsp" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://snct.sun-kwang.co.kr/infoservice/webpage/vessel/vslWorkStatus.jsp" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">E1</span>
+            <span class="card-meta">인천 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">E1CT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://www.e1ct.co.kr/info/terminal/berthGraphic" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://www.e1ct.co.kr/info/terminal/vesselWork" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">IC</span>
+            <span class="card-meta">인천 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">ICT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://service.psa-ict.co.kr/webpage/vessel/vslScheduleChart.jsp" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://service.psa-ict.co.kr/webpage/vessel/vslWorkStatus.jsp" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">PC</span>
+            <span class="card-meta">평택 · 1 LINK</span>
+          </div>
+          <h5 class="card-title">PCTC</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="http://www.pnct.co.kr/infoservice/index.html" target="_blank">e-서비스</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">IG</span>
+            <span class="card-meta">군산 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">IGCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="http://www.igct.co.kr/e-service/?m=B&amp;s=3" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="http://www.igct.co.kr/e-service/" target="_blank">e-서비스</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">GW</span>
+            <span class="card-meta">광양 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">GWCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="http://www.gwct.co.kr/sub/sub_B3" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="http://www.gwct.co.kr/sub/sub_B1" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">KI</span>
+            <span class="card-meta">광양 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">KIT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://info.kitl.com/jsp/T01/sunsuk.jsp" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://info.kitl.com/jsp/T03/bonsun.jsp" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">UN</span>
+            <span class="card-meta">울산 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">UNCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="http://www.unct.co.kr/eservice/#/ES010_105" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="http://www.unct.co.kr/eservice/#/ES010_110" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">JU</span>
+            <span class="card-meta">울산 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">JUCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://www.juct.co.kr/Service/01.asp?ui=4" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://www.juct.co.kr/Service/01.asp?ui=8" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+    </div>
+    </section>
+  </details>
 
 </div>
 
