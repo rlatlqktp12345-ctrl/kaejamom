@@ -36,7 +36,6 @@
   >
 
   <style>
-    /* ===== 기본 레이아웃 (Bootstrap CSS가 안 불러와져도 깨지지 않도록 직접 지정) ===== */
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; line-height: 1.5; }
     h1, h2, h5, p { margin-top: 0; }
@@ -86,7 +85,6 @@
       text-align: left;
     }
 
-    /* 메뉴는 <details>로 열고 닫음 (스크립트 없이도 누르면 열리고 다시 누르면 닫힘) */
     details.dropdown[open] > .dropdown-menu { display: block; }
     details.dropdown > summary { list-style: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
     details.dropdown > summary::-webkit-details-marker { display: none; }
@@ -126,14 +124,13 @@
       --radius: 14px;
     }
 
-    /* 부드러운 스크롤 설정 */
     html {
       scroll-behavior: smooth;
     }
 
-    /* (상단바가 고정되어 있을 경우) 제목이 상단바에 가려지지 않도록 여백 지정 */
+    
     h2 {
-      scroll-margin-top: 140px; /* 상단바 높이에 맞춰 숫자를 조절하세요 */
+      scroll-margin-top: 140px; 
     }
 
     body {
@@ -214,7 +211,6 @@
       color: var(--navy);
     }
 
-    /* ===== 공지사항 (맨 위 한 칸, 줄 전체가 링크) ===== */
     .notice-bar {
       background: #fffbeb;
       border-bottom: 1px solid #fde68a;
@@ -266,7 +262,6 @@
       color: #b45309;
     }
 
-    /* ===== 히어로 ===== */
     .hero {
       position: relative;
       color: #fff;
@@ -523,7 +518,6 @@
       top: -3px;
     }
 
-    /* 메뉴가 열린 카드는 항상 맨 위로 (아이폰은 눌러도 focus가 안 생겨서 따로 지정) */
     .terminal-card.is-open {
       z-index: 20 !important;
     }
@@ -672,7 +666,6 @@
       .hero-desc { font-size: 0.95rem; }
       .btn-hero { padding: 10px 14px; font-size: 0.88rem; }
 
-      /* 폰에서는 상단바가 따라오지 않고 스크롤하면 위로 사라짐 */
       .gnb { position: static; }
       h2 { scroll-margin-top: 16px; }
 
@@ -701,9 +694,7 @@
       .terminal-card:focus-within { top: 0; }
     }
 
-    /* ================================================================
-       시안 6: APP (앱 목록형 레이아웃) — 아래 블록만 지우면 시안 1로 돌아감
-       ================================================================ */
+ 
     :root {
       --navy: #191f28;
       --navy-2: #333d4b;
@@ -1634,7 +1625,6 @@
   </div>
 </div>
 <script>
-/* 잠금 링크: data-locked 값은 주소를 비밀번호로 AES-GCM 암호화한 것 (비밀번호는 어디에도 저장 안 됨) */
 (function () {
   var box = document.getElementById("lockBox"), pwIn = document.getElementById("lockPw"),
       msg = document.getElementById("lockMsg"), current = null;
