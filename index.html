@@ -1673,7 +1673,7 @@
       msg.innerHTML = '이동 중... 안 넘어가면 <a href="' + url + '" target="_blank" rel="noopener" style="color:#06c;font-weight:600">여기를 눌러 이동</a>';
       try { window.top.location.href = url; } catch (navErr) { location.href = url; }
     } catch (err) {
-      msg.style.color = "#d33"; msg.innerHTML = '비밀번호가 틀렸어요 (문의 <a href="tel:01021091113" style="color:#06c;font-weight:600;text-decoration:underline">010-2109-1113</a>)';
+      msg.style.color = "#d33"; msg.innerHTML = '비밀번호가 틀렸어요 (문의 <a href="tel:01021091113" style="color:#06c;font-weight:600;text-decoration:underline">📞</a>)';
     }
   }
 })();
