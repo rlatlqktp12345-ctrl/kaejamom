@@ -146,7 +146,7 @@
           <th data-key="ship">선명 <span class="arrow"></span></th>
           <th data-key="line">선사 <span class="arrow"></span></th>
           <th data-key="terminal">터미널 <span class="arrow"></span></th>
-          <th data-key="note">특징 <span class="arrow"></span></th>
+          <th data-key="note">특징 [X=없어도됨] <span class="arrow"></span></th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -160,8 +160,9 @@
 const DATA = [
     ['TS PUSAN','TSL','BIT','입항→작업시작 약 : 1시간 30분,TS LINE SEAL확인,BIG DAMAGE[多]'],
     ['COSCO SHIPPING CAMELLIA','COS','BNCT','입항→작업시작 약 : 2시간'],
-    ['ONE SPHERE','ONE','PNIT','DAMAGE 꼼꼼히,SUB[X]UNNO[X]수기[O]통합[O]혼재[必],큰배'],
-    ['ONE INNOVATION','ONE','HJNC','DAMAGE 꼼꼼히,SUB[X]UNNO[X]수기[O]통합[O]혼재[必],한진"만개"짜리,아주큰배']
+    ['ONE SPHERE','ONE','PNIT','DAMAGE 꼼꼼히,SUB[X]UNNO[X 다르면안됨]수기[O]통합[O]혼재[必],큰배'],
+    ['ONE INNOVATION','ONE','HJNC','DAMAGE 꼼꼼히,SUB[X]UNNO[X 다르면안됨]수기[O]통합[O]혼재[必],한진"만개"짜리,아주큰배'],
+    ['OOCL FRANCE','OOCL','BNCT','SUB[X]UNNO[X 다르면안됨]수기[O]통합[O]혼재[必]']
 ];
 
 const records = DATA.map(([ship, line, terminal, note]) => ({ ship, line, terminal, note }));
