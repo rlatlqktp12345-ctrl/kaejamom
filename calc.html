@@ -559,9 +559,10 @@
         sum[it.key] = (sum[it.key] || 0) + f.n;
         if (f.n) (from[it.key] = from[it.key] || []).push(f.c.lb + ' ' + f.n);
       });
+      // 새 캡처를 올리면 이전 숫자는 지우고 새로 채움 (🔒 고정 칸은 그대로)
       ITEMS.forEach(function (it) {
-        if (!(it.key in sum)) return;
-        var n = sum[it.key];
+        if (fixed[it.key]) return;
+        var n = sum[it.key] || 0;
         counts[it.key] = n;
         document.getElementById('n_' + it.key).value = n ? n : '';
         if (n) {
@@ -576,7 +577,7 @@
       // 입력 완료 문구는 안 띄우고, 문제 있을 때만 알려줌
       var warn = [], seen = found.map(function (f) { return f.c.lb; });
       var notIn = CAP.filter(function (c) { return seen.indexOf(c.lb) < 0 && itemFor(c); }).map(function (c) { return c.lb; });
-      if (notIn.length) warn.push('📸 캡처에 없어서 그대로 둔 항목: ' + notIn.join(', ') + ' — 표 전체가 나오게 찍어주세요');
+      if (notIn.length) warn.push('📸 캡처에 안 나와서 0으로 둔 항목: ' + notIn.join(', ') + ' — 표 전체가 나오게 찍어주세요');
       if (skip.length) warn.push('🔒 고정이라 그대로: ' + skip.join(', '));
       if (bad.length) warn.push('⚠️ 숫자를 못 읽음: ' + bad.join(', ') + ' — 직접 넣어주세요');
       if (miss.length) warn.push('계산기에 없는 항목: ' + miss.join(', '));
