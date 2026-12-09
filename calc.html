@@ -162,7 +162,22 @@
   .modal td:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 
   #app { display: none; }
+  /* 이미 잠금 해제한 탭이면 잠금창 없이 바로 계산기 */
+  .unlocked #lock { display: none; }
+  .unlocked #app { display: block; }
+  /* 캡처로 채우기 */
+  .ocr-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 0 0 12px; border: 1.5px dashed var(--sin); border-radius: 14px; background: var(--sin-soft); color: var(--sin); font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+  .ocr-btn { position: relative; overflow: hidden; }
+  .ocr-btn.busy { opacity: .6; pointer-events: none; }
+  .ocr-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .ocr-msg { font-size: 0.82rem; color: var(--muted); margin: -4px 2px 12px; line-height: 1.5; word-break: keep-all; }
+  .ocr-msg:empty { display: none; }
+  .ocr-msg b { color: var(--ink); }
+  .row.ocr-hit input { background: #fff3b0 !important; border-color: #f2b705 !important; transition: background .6s; }
 </style>
+<script>
+  try { if (sessionStorage.getItem('tally_calc_v1')) document.documentElement.className = 'unlocked'; } catch (e) {}
+</script>
 </head>
 <body>
 
@@ -215,6 +230,10 @@
         </div>
         <span class="sec-badge">🔓 눌러서 고정</span>
       </div>
+      <label class="ocr-btn" id="ocrBtn" for="ocrFile">📷 수당관리 캡처로 채우기
+        <input type="file" id="ocrFile" accept="image/*" class="ocr-file" onchange="ocrFromFile(this)">
+      </label>
+      <div class="ocr-msg" id="ocrMsg"></div>
       <div id="list"></div>
     </section>
     <div class="spacer"></div>
@@ -283,6 +302,7 @@
       err.textContent = '';
       build();
       showApp();
+      saveState();
     } catch (e) {
       ITEMS = [];
       err.textContent = '비밀번호가 틀렸어요';
@@ -355,6 +375,7 @@
       document.getElementById('item_' + it.key).classList.toggle('active', (counts[it.key] || 0) > 0);
     });
     document.getElementById('sum').textContent = won(total);
+    saveState();
   }
 
   // 수당 계산 방식 팝업 (단가표는 ITEMS에서 자동으로 만듦)
@@ -383,6 +404,7 @@
     var btn = document.getElementById('fix_' + key);
     btn.textContent = on ? '🔒' : '🔓';
     btn.setAttribute('aria-label', on ? '고정 해제' : '고정');
+    saveState();
   }
 
   // 초기화: 고정된 항목은 그대로 두고 나머지만 지움
@@ -394,6 +416,205 @@
     });
     calc();
   }
+
+
+  // ===== 수당관리 캡처 → 숫자 자동 입력 =====
+  // 사진은 폰 안에서만 처리 (서버로 안 올라감). 글자 인식: tesseract.js
+  // 캡처 화면 항목 순서 (성명 줄 다음부터)
+  var CAP = [
+    { lb: 'HALF', al: ['half', '하프'] },
+    { lb: 'MID', al: ['mid', '미드'] },
+    { lb: 'ALL', al: ['all', '올'] },
+    { lb: '전연근', al: ['전연근', '전연'] },
+    { lb: '후연근', al: ['후연근', '후연'] },
+    { lb: '야식', al: ['야식'] },
+    { lb: '조출', al: ['조출'] },
+    { lb: '우천', al: ['우천'] },
+    { lb: 'SAT', al: ['토일', '토/일', '토·일', 'sat', '토'] },   // SAT + SUN 합쳐서 토일
+    { lb: 'SUN', al: ['토일', '토/일', '토·일', 'sun', '토'] },
+    { lb: 'HOLD', al: ['공휴', 'hold', '홀드'] },                // HOLD = 공휴
+    { lb: '오물', al: ['오물'] },
+    { lb: '전야II', al: ['전야ii', '전야2', '전야Ⅱ', '전야 ii'] },
+    { lb: '전야특별', al: ['전야특별', '한자리'] }
+  ];
+  var ocrW = null;   // [글자용, 숫자용] 워커
+
+  function loadScript(src) {
+    return new Promise(function (ok, no) {
+      var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no;
+      document.head.appendChild(sc);
+    });
+  }
+  async function getWorkers(msg) {
+    if (ocrW) return ocrW;
+    if (!window.Tesseract) { msg('글자 인식 프로그램 받는 중… (처음 한 번만)'); await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'); }
+    msg('글자 인식 준비 중… (처음 한 번만 조금 걸려요)');
+    var a = await Tesseract.createWorker('kor+eng');
+    await a.setParameters({ tessedit_pageseg_mode: '7' });
+    var b = await Tesseract.createWorker('eng');
+    await b.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: '0123456789' });
+    ocrW = [a, b];
+    return ocrW;
+  }
+
+  // 줄 배경색으로 표 칸 찾기 (회색=성명, 크림/분홍 번갈아)
+  function colorClass(r, g, b) {
+    if (r >= 251 && g >= 238 && g <= 248 && b <= 237) return 'c';
+    if (r >= 245 && r <= 252 && g >= 226 && g <= 239 && b >= 224 && b <= 238 && r - g >= 8) return 'p';
+    if (Math.abs(r - g) < 3 && Math.abs(g - b) < 3 && r >= 243 && r <= 250) return 'g';
+    return '';
+  }
+  function findBands(ctx, W, H) {
+    var x = Math.round(W * 0.08), col = ctx.getImageData(x, 0, 1, H).data;
+    var bands = [], cur = '', s = 0;
+    for (var y = 0; y <= H; y++) {
+      var k = y < H ? colorClass(col[y * 4], col[y * 4 + 1], col[y * 4 + 2]) : '';
+      if (k !== cur) {
+        if (cur && y - s > W * 0.04) bands.push({ k: cur, a: s, b: y });
+        cur = k; s = y;
+      }
+    }
+    return bands;
+  }
+  function hasInk(ctx, x, y, w, h) {
+    var d = ctx.getImageData(x, y, w, h).data, n = 0;
+    for (var i = 0; i < d.length; i += 4) if ((d[i] + d[i + 1] + d[i + 2]) / 3 < 170) n++;
+    return n > 25 * (w / 530);
+  }
+  function norm(t) { return String(t || '').toLowerCase().replace(/[\s\[\]().,:;'"`|]/g, ''); }
+  function sim(a, b) {   // 겹치는 글자 비율
+    if (!a || !b) return 0;
+    var hit = 0, pool = b.split('');
+    a.split('').forEach(function (ch) { var i = pool.indexOf(ch); if (i >= 0) { hit++; pool.splice(i, 1); } });
+    return hit / Math.max(a.length, b.length);
+  }
+  function guessLabel(txt, expect) {
+    var t = norm(txt);
+    if (/^전야/.test(t) && t.indexOf('특') < 0) t = '전야ii';
+    var best = -1, bs = 0;
+    CAP.forEach(function (c, i) {
+      var sc = sim(t, norm(c.lb)) - Math.abs(i - expect) * 0.01;   // 비슷하면 순서상 맞는 쪽
+      if (sc > bs) { bs = sc; best = i; }
+    });
+    return bs >= 0.5 ? best : expect;
+  }
+  function itemFor(c) {
+    for (var i = 0; i < ITEMS.length; i++) {
+      var it = ITEMS[i], hay = (it.key + ' ' + it.name).toLowerCase();
+      if (c.lb === 'ALL' && it.key === 'all') return it;
+      for (var j = 0; j < c.al.length; j++) {
+        if (c.lb === '전야II' && hay.indexOf('특별') >= 0) continue;
+        if (hay.indexOf(c.al[j]) >= 0) return it;
+      }
+    }
+    return null;
+  }
+
+  // 아이폰에서도 되게 <img>로 사진 읽기
+  function loadImg(file) {
+    return new Promise(function (ok, no) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { ok(im); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); };
+      im.onerror = function () { no(new Error('사진을 못 열었어요')); };
+      im.src = url;
+    });
+  }
+  async function ocrFromFile(input) {
+    var file = input.files && input.files[0]; input.value = '';
+    if (!file) return;
+    var btn = document.getElementById('ocrBtn'), box = document.getElementById('ocrMsg');
+    function msg(t) { box.textContent = t; }
+    btn.classList.add('busy'); msg('사진 불러오는 중…');
+    try {
+      var img = await loadImg(file);
+      var cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      var ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
+      var W = cv.width, H = cv.height;
+      var bands = findBands(ctx, W, H).filter(function (b) { return b.k !== 'g'; });   // 성명 줄 빼기
+      if (bands.length < 2) { msg('수당 표를 못 찾았어요. 수당관리 화면 캡처인지 확인해 주세요.'); return; }
+      var ws = await getWorkers(msg);
+      var found = [], expect = 0;
+      for (var i = 0; i < bands.length; i++) {
+        msg('읽는 중… ' + (i + 1) + ' / ' + bands.length);
+        var b = bands[i], h = b.b - b.a, pad = Math.round(h * 0.15);
+        var lr = { left: Math.round(W * 0.05), top: b.a, width: Math.round(W * 0.25), height: h };
+        var vx = Math.round(W * 0.30), vw = Math.round(W * 0.45);
+        var lt = (await ws[0].recognize(cv, { rectangle: lr })).data.text;
+        var idx = guessLabel(lt, expect); expect = idx + 1;
+        if (idx >= CAP.length) continue;
+        var n = 0, unsure = false;
+        if (hasInk(ctx, vx, b.a + pad, vw, h - pad * 2)) {
+          var vt = (await ws[1].recognize(cv, { rectangle: { left: vx, top: b.a, width: vw, height: h } })).data.text.replace(/\D/g, '');
+          if (vt === '') unsure = true; else n = parseInt(vt, 10);
+        }
+        found.push({ c: CAP[idx], n: n, unsure: unsure });
+      }
+      // 계산기에 넣기 (같은 칸으로 가는 항목은 더함: SAT + SUN → 토일)
+      var done = [], skip = [], miss = [], bad = [], sum = {}, from = {};
+      found.forEach(function (f) {
+        var it = itemFor(f.c);
+        if (f.unsure) { bad.push(f.c.lb); return; }
+        if (!it) { if (f.n) miss.push(f.c.lb + ' ' + f.n); return; }
+        if (fixed[it.key]) { if (skip.indexOf(f.c.lb) < 0) skip.push(f.c.lb); return; }
+        sum[it.key] = (sum[it.key] || 0) + f.n;
+        if (f.n) (from[it.key] = from[it.key] || []).push(f.c.lb + ' ' + f.n);
+      });
+      ITEMS.forEach(function (it) {
+        if (!(it.key in sum)) return;
+        var n = sum[it.key];
+        counts[it.key] = n;
+        document.getElementById('n_' + it.key).value = n ? n : '';
+        if (n) {
+          var nm = it.name.replace(/\s*\(.*\)$/, '');
+          done.push(from[it.key].length > 1 ? nm + ' ' + n + ' (' + from[it.key].join('+') + ')' : from[it.key][0]);
+          var row = document.getElementById('item_' + it.key);
+          row.classList.add('ocr-hit');
+          setTimeout(function () { row.classList.remove('ocr-hit'); }, 2500);
+        }
+      });
+      calc();
+      // 입력 완료 문구는 안 띄우고, 문제 있을 때만 알려줌
+      var warn = [], seen = found.map(function (f) { return f.c.lb; });
+      var notIn = CAP.filter(function (c) { return seen.indexOf(c.lb) < 0 && itemFor(c); }).map(function (c) { return c.lb; });
+      if (notIn.length) warn.push('📸 캡처에 없어서 그대로 둔 항목: ' + notIn.join(', ') + ' — 표 전체가 나오게 찍어주세요');
+      if (skip.length) warn.push('🔒 고정이라 그대로: ' + skip.join(', '));
+      if (bad.length) warn.push('⚠️ 숫자를 못 읽음: ' + bad.join(', ') + ' — 직접 넣어주세요');
+      if (miss.length) warn.push('계산기에 없는 항목: ' + miss.join(', '));
+      box.innerHTML = warn.join('<br>');
+    } catch (e) {
+      msg('읽기에 실패했어요: ' + (e && e.message ? e.message : e) + ' — 인터넷 연결을 확인하고 다시 해주세요.');
+    } finally {
+      btn.classList.remove('busy');
+    }
+  }
+
+  // ===== 세션 기억 =====
+  // 한 번 열면 이 탭(창)을 닫기 전까지는 비밀번호·복호화 없이 바로 열림.
+  // 새로고침하거나 작업 조회 갔다 와도 입력한 횟수·고정·자격증 그대로 유지.
+  var SS_KEY = 'tally_calc_v1';
+  function saveState() {
+    if (!ITEMS.length) return;
+    try {
+      sessionStorage.setItem(SS_KEY, JSON.stringify({ items: ITEMS, counts: counts, fixed: fixed, cert: hasCert }));
+    } catch (e) {}
+  }
+
+  (function restore() {
+    var s = null;
+    try { s = JSON.parse(sessionStorage.getItem(SS_KEY)); } catch (e) {}
+    if (!s || !s.items || !s.items.length) { document.documentElement.className = ''; return; }
+    ITEMS = s.items;
+    build();
+    ITEMS.forEach(function (it) {
+      var n = (s.counts && s.counts[it.key]) || 0;
+      counts[it.key] = n;
+      document.getElementById('n_' + it.key).value = n ? n : '';
+      if (s.fixed && s.fixed[it.key]) toggleFix(it.key);
+    });
+    if (s.cert) { document.getElementById('cert').checked = true; toggleCert(true); }
+    calc();
+    showApp();
+  })();
 
 </script>
 
