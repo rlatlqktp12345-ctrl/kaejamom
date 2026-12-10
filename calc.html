@@ -35,8 +35,6 @@
   }
   .container { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 14px; }
   .num { font-variant-numeric: tabular-nums; }
-
-  /* ===== 상단바 (캐잠옴과 동일) ===== */
   .gnb {
     position: sticky; top: 0; z-index: 1030;
     background: rgba(255,255,255,0.9);
@@ -168,6 +166,11 @@
   /* 캡처로 채우기 */
   .ocr-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 0 0 12px; border: 1.5px dashed var(--sin); border-radius: 14px; background: var(--sin-soft); color: var(--sin); font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
   .ocr-btn { position: relative; overflow: hidden; }
+  .ocr-row { display: flex; gap: 8px; margin: 0 0 12px; }
+  .ocr-row .ocr-btn { flex: 1 1 0; margin: 0; }
+  .ocr-help { flex: 0 0 48px; height: 48px; border: none; border-radius: 14px; background: var(--sin-soft); color: var(--sin); font-size: 1.1rem; font-weight: 800; }
+  .ex-img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 12px; border: 1px solid #eef0f3; margin: 4px 0 12px; background: #fff; }
+  .ex-text { font-size: 0.88rem; color: var(--body); margin-bottom: 8px; word-break: keep-all; }
   .ocr-btn.busy { opacity: .6; pointer-events: none; }
   .ocr-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .ocr-msg { font-size: 0.82rem; color: var(--muted); margin: -4px 2px 12px; line-height: 1.5; word-break: keep-all; }
@@ -228,11 +231,13 @@
             <input type="checkbox" id="cert" onchange="toggleCert(this.checked)"> 자격증
           </label>
         </div>
-        <span class="sec-badge">🔓 눌러서 고정</span>
       </div>
-      <label class="ocr-btn" id="ocrBtn" for="ocrFile">📷 수당관리 캡처로 채우기
-        <input type="file" id="ocrFile" accept="image/*" class="ocr-file" onchange="ocrFromFile(this)">
-      </label>
+      <div class="ocr-row">
+        <label class="ocr-btn" id="ocrBtn" for="ocrFile">📷 수당관리 캡처로 채우기
+          <input type="file" id="ocrFile" accept="image/*" class="ocr-file" onchange="ocrFromFile(this)">
+        </label>
+        <button type="button" class="ocr-help" onclick="document.getElementById('ex').style.display='flex'" aria-label="캡처 예시 보기">?</button>
+      </div>
       <div class="ocr-msg" id="ocrMsg"></div>
       <div id="list"></div>
     </section>
@@ -266,6 +271,16 @@
       <tbody id="infoBody"></tbody>
     </table>
     <button class="btn-main" onclick="closeInfo()">닫기</button>
+  </div>
+</div>
+
+<!-- 캡처 예시 팝업 -->
+<div id="ex" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <h2>캡처 예시</h2>
+    <div class="ex-text">수당관리 화면에서 <b>HALF부터 전야특별까지</b> 표 전체가 한 장에 나오게 캡처해서 올려주세요.</div>
+    <img class="ex-img" src="exdi.png" alt="수당관리 화면 캡처 예시">
+    <button class="btn-main" onclick="document.getElementById('ex').style.display='none'">닫기</button>
   </div>
 </div>
 
@@ -457,29 +472,50 @@
     return ocrW;
   }
 
-  // 줄 배경색으로 표 칸 찾기 (회색=성명, 크림/분홍 번갈아)
-  function colorClass(r, g, b) {
-    if (r >= 251 && g >= 238 && g <= 248 && b <= 237) return 'c';
-    if (r >= 245 && r <= 252 && g >= 226 && g <= 239 && b >= 224 && b <= 238 && r - g >= 8) return 'p';
-    if (Math.abs(r - g) < 3 && Math.abs(g - b) < 3 && r >= 243 && r <= 250) return 'g';
-    return '';
-  }
+  // ===== 표 줄 찾기 =====
+  // 표 왼쪽 여백 쪽 색을 위에서 아래로 훑어서, 색이 바뀌는 곳을 줄 경계로 봄
+  // (밝은 화면 크림/분홍, 다크모드 갈색/자주색 모두 됨)
+  function cdiff(a, b) { return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]); }
+  function px(ctx, x, y) { var d = ctx.getImageData(x, y, 1, 1).data; return [d[0], d[1], d[2]]; }
   function findBands(ctx, W, H) {
-    var x = Math.round(W * 0.08), col = ctx.getImageData(x, 0, 1, H).data;
-    var bands = [], cur = '', s = 0;
-    for (var y = 0; y <= H; y++) {
-      var k = y < H ? colorClass(col[y * 4], col[y * 4 + 1], col[y * 4 + 2]) : '';
-      if (k !== cur) {
-        if (cur && y - s > W * 0.04) bands.push({ k: cur, a: s, b: y });
-        cur = k; s = y;
+    var x0 = Math.round(W * 0.055), w = Math.max(1, Math.round(W * 0.035));
+    var d = ctx.getImageData(x0, 0, w, H).data, col = [];
+    for (var y = 0; y < H; y++) {
+      var r = 0, g = 0, b = 0;
+      for (var x = 0; x < w; x++) { var i = (y * w + x) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+      col.push([r / w, g / w, b / w]);
+    }
+    var bands = [], s = 0, c0 = col[Math.min(2, H - 1)];
+    for (var y = 1; y <= H; y++) {
+      if (y === H || cdiff(col[y], c0) >= 7) {
+        var h = y - s, mid = (s + y) >> 1;
+        // 줄 높이가 적당하고, 바깥 여백과 색이 다르고, 오른쪽 끝까지 같은 색이면 표의 한 줄
+        if (h >= W * 0.06 && h <= W * 0.22 &&
+            cdiff(c0, px(ctx, Math.round(W * 0.02), mid)) > 12 &&
+            cdiff(c0, px(ctx, Math.round(W * 0.93), mid)) < 25) {
+          bands.push({ a: s, b: y, bg: c0 });
+        }
+        s = y; c0 = col[Math.min(y + 2, H - 1)];
       }
     }
     return bands;
   }
-  function hasInk(ctx, x, y, w, h) {
+  // 칸에 글자(숫자)가 있는지: 배경색과 확 다른 점이 얼마나 있나
+  function hasInk(ctx, x, y, w, h, bg) {
     var d = ctx.getImageData(x, y, w, h).data, n = 0;
-    for (var i = 0; i < d.length; i += 4) if ((d[i] + d[i + 1] + d[i + 2]) / 3 < 170) n++;
+    for (var i = 0; i < d.length; i += 4) if (cdiff([d[i], d[i + 1], d[i + 2]], bg) > 150) n++;
     return n > 25 * (w / 530);
+  }
+  // 글자 인식용으로 잘라서 흑백으로 (배경=흰색, 글자=검은색) → 다크모드도 읽힘
+  function cropBW(ctx, x, y, w, h, bg) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var g = c.getContext('2d'), im = ctx.getImageData(x, y, w, h), d = im.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var v = cdiff([d[i], d[i + 1], d[i + 2]], bg) > 90 ? 0 : 255;
+      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    return c;
   }
   function norm(t) { return String(t || '').toLowerCase().replace(/[\s\[\]().,:;'"`|]/g, ''); }
   function sim(a, b) {   // 겹치는 글자 비율
@@ -490,7 +526,8 @@
   }
   function guessLabel(txt, expect) {
     var t = norm(txt);
-    if (/^전야/.test(t) && t.indexOf('특') < 0) t = '전야ii';
+    if (/성명|사번/.test(t)) return -1;                          // 이름 줄은 건너뜀
+    if (/^전[야애]/.test(t) && t.indexOf('특') < 0) t = '전야ii';
     var best = -1, bs = 0;
     CAP.forEach(function (c, i) {
       var sc = sim(t, norm(c.lb)) - Math.abs(i - expect) * 0.01;   // 비슷하면 순서상 맞는 쪽
@@ -530,22 +567,25 @@
       var cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
       var ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
       var W = cv.width, H = cv.height;
-      var bands = findBands(ctx, W, H).filter(function (b) { return b.k !== 'g'; });   // 성명 줄 빼기
+      var bands = findBands(ctx, W, H);
       if (bands.length < 2) { msg('수당 표를 못 찾았어요. 수당관리 화면 캡처인지 확인해 주세요.'); return; }
       var ws = await getWorkers(msg);
       var found = [], expect = 0;
       for (var i = 0; i < bands.length; i++) {
         msg('읽는 중… ' + (i + 1) + ' / ' + bands.length);
         var b = bands[i], h = b.b - b.a, pad = Math.round(h * 0.15);
-        var lr = { left: Math.round(W * 0.05), top: b.a, width: Math.round(W * 0.25), height: h };
+        var lx = Math.round(W * 0.05), lw = Math.round(W * 0.25);
         var vx = Math.round(W * 0.30), vw = Math.round(W * 0.45);
-        var lt = (await ws[0].recognize(cv, { rectangle: lr })).data.text;
-        var idx = guessLabel(lt, expect); expect = idx + 1;
+        var lt = (await ws[0].recognize(cropBW(ctx, lx, b.a, lw, h, b.bg))).data.text;
+        var idx = guessLabel(lt, expect);
+        if (idx < 0) continue;
+        expect = idx + 1;
         if (idx >= CAP.length) continue;
         var n = 0, unsure = false;
-        if (hasInk(ctx, vx, b.a + pad, vw, h - pad * 2)) {
-          var vt = (await ws[1].recognize(cv, { rectangle: { left: vx, top: b.a, width: vw, height: h } })).data.text.replace(/\D/g, '');
+        if (hasInk(ctx, vx, b.a + pad, vw, h - pad * 2, b.bg)) {
+          var vt = (await ws[1].recognize(cropBW(ctx, vx, b.a, vw, h, b.bg))).data.text.replace(/\D/g, '');
           if (vt === '') unsure = true; else n = parseInt(vt, 10);
+          if (n > 999) continue;                                   // 사번 같은 긴 숫자 줄은 건너뜀
         }
         found.push({ c: CAP[idx], n: n, unsure: unsure });
       }
