@@ -860,10 +860,10 @@
     .etc-wrap[open] .etc-toggle { margin-bottom: 16px; }
   
     /* ===== 홈 화면 추가 버튼 ===== */
-    .install-row { display: flex; gap: 8px; margin-top: 12px; max-width: 420px; }
+    .install-row { display: flex; gap: 8px; margin-top: 16px; }
     .btn-install {
       flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
-      padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line);
+      padding: 14px 6px; border-radius: 18px; border: 1px solid var(--line);
       background: #fff; color: var(--ink); font-size: 0.85rem; font-weight: 700;
     }
     .btn-install:hover { background: var(--sin-soft); color: var(--sin); }
@@ -927,12 +927,6 @@
               <li><a class="dropdown-item" href="https://hyccledu.com/" target="_blank">해양 에듀</a></li>
             </ul>
           </details>
-        </div>
-
-        <!-- 홈 화면 추가 버튼 (이미 설치해서 앱으로 열면 자동으로 숨겨집니다) -->
-        <div class="install-row" id="installRow">
-          <button type="button" class="btn-install" id="btnAndroid">📱 안드로이드 홈추가</button>
-          <button type="button" class="btn-install" id="btnIos">🍎 애플 홈추가</button>
         </div>
       </div>
 
@@ -1538,6 +1532,12 @@
     </div>
     </section>
   </details>
+
+  <!-- 홈 화면 추가 버튼 (이미 설치해서 앱으로 열면 자동으로 숨겨집니다) -->
+  <div class="install-row" id="installRow">
+    <button type="button" class="btn-install" id="btnAndroid">📱 안드로이드 홈추가</button>
+    <button type="button" class="btn-install" id="btnIos">🍎 애플 홈추가</button>
+  </div>
 
 </div>
 
