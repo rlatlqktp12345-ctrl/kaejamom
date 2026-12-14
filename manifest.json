@@ -1,6 +1,6 @@
 {
-  "name": "캐잠옴 TALLY",
-  "short_name": "캐잠옴",
+  "name": "TALLY APP",
+  "short_name": "TALLY APP",
   "description": "부산신항·부산북항 TALLY, HATCH CLERK, 검수사를 위한 터미널 조회",
   "lang": "ko",
   "start_url": "/kaejamom/",
