@@ -1536,7 +1536,6 @@
   <!-- 홈 화면 추가 버튼 (이미 설치해서 앱으로 열면 자동으로 숨겨집니다) -->
   <div class="install-row" id="installRow">
     <button type="button" class="btn-install" id="btnAndroid">📱 안드로이드 홈추가</button>
-    <button type="button" class="btn-install" id="btnIos">🍎 애플 홈추가</button>
   </div>
 
 </div>
@@ -1728,18 +1727,6 @@
     <button type="button" class="close" data-close>확인</button>
   </div>
 </div>
-<div class="install-guide" id="guideIos" role="dialog" aria-modal="true">
-  <div class="box">
-    <h5>🍎 아이폰 홈 화면에 추가</h5>
-    <ol>
-      <li><b>사파리</b>로 이 페이지를 여세요<br><small>(카카오톡 등에서 열었으면 사파리로 열기)</small></li>
-      <li>아래쪽 <b>공유 버튼(□↑)</b>을 누르세요</li>
-      <li>목록을 내려서 <b>홈 화면에 추가</b>를 누르세요</li>
-      <li>오른쪽 위 <b>추가</b>를 누르면 끝!</li>
-    </ol>
-    <button type="button" class="close" data-close>확인</button>
-  </div>
-</div>
 <script>
 (function () {
   if ('serviceWorker' in navigator) {
@@ -1748,7 +1735,8 @@
 
   var row = document.getElementById('installRow');
   var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (installed) { row.style.display = 'none'; return; }
+  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (installed || isIOS) { row.style.display = 'none'; return; }
 
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
@@ -1771,8 +1759,6 @@
     }
   });
 
-  // 아이폰: 애플이 자동 추가를 막아서 방법 안내
-  document.getElementById('btnIos').addEventListener('click', function () { show('guideIos'); });
 })();
 </script>
 </body>
