@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>TALLY APP | 부산신항·부산북항 항만검수사 TALLY, HATCH CLERK, 검수사 조회</title>
+  <!-- <title>TALLY | 부산 신항·북항 TALLY,HATCH CLERK,검수사,언더를 위한 조회 서비스</title> -->
+	<meta name="description" content="캐잠옴 TALLY - 해양공사 항만검수사, 컨테이너검수사, TALLY, HATCH CLERK를 위한 부산신항·부산북항 컨테이너검수 선석·작업 현황 조회 사이트">
+  <meta name="keywords" content="캐잠옴, 캐잠옴 TALLY, TALLY, 검수사, HATCH CLERK, 부산신항, 부산북항, 항만검수사, 항만검수, 신항검수사, 북항검수사, 부산항검수사, 컨테이너검수사, 컨테이너검수, 해양공사, 범아상사, 신양선박, 해사공사, PNC, PNIT, BCT, BNCT, HPNT, HJNC, DGT, KAE JAM OM">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="캐잠옴 TALLY">
+  <meta property="og:title" content="TALLY APP | 부산신항·부산북항 항만검수 조회">
+  <meta property="og:description" content="TALLY, HATCH CLERK, 검수사, 항만검수사를 위한 부산신항·부산북항 컨테이너선 조회 사이트">
+  <meta property="og:url" content="https://rlatlqktp12345-ctrl.github.io/kaejamom/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"캐잠옴 TALLY","alternateName":["캐잠옴","KAE JAM OM","KAEJAMOM","TALLY APP"],"description":"해양공사 항만검수사, 컨테이너검수사, TALLY, HATCH CLERK를 위한 부산신항·부산북항 컨테이너검수 조회 사이트","url":"https://rlatlqktp12345-ctrl.github.io/kaejamom/","inLanguage":"ko-KR"}</script>
+	  <link rel="canonical" href="https://rlatlqktp12345-ctrl.github.io/kaejamom/">
+	<meta name="google-site-verification" content="kGQT0CO35IaoOpWK_Y4NKPAjI5iR2LxHagRbafbX3iY" />
+	<meta name="naver-site-verification" content="2dfc48484c099acf6ad45cea3bee4defae076142" />
+  <meta name="theme-color" content="#0a1f44">
+
+
+  <!-- 안드로이드 크롬 및 PC 브라우저용 (PNG 타입 지정 및 규격 추가) -->
+<link rel="icon" type="image/png" sizes="192x192" href="ship.png">
+<link rel="icon" type="image/png" sizes="32x32" href="ship.png">
+
+<!-- 아이폰(iOS) 전용 -->
+<link rel="apple-touch-icon" href="ship.png">
+
+<!-- 홈 화면 추가(앱처럼 설치)용 -->
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="캐잠옴">
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+  <link
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+    rel="stylesheet"
+  >
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.5; }
+    h1, h2, h5, p { margin-top: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    img { vertical-align: middle; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .foot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .foot-small { font-size: 0.85rem; margin: 0 0 8px; }
+    .foot-right { text-align: right; }
+
+    .dropdown { position: relative; }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 4px;
+      background: #fff;
+      text-align: left;
+    }
+
+    details.dropdown[open] > .dropdown-menu { display: block; }
+    details.dropdown > summary { list-style: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+    details.dropdown > summary::-webkit-details-marker { display: none; }
+    details.dropdown > summary::marker { content: ""; }
+    .terminal-card:has(details[open]) { z-index: 20 !important; }
+
+    .dropdown-item {
+      display: block;
+      width: 100%;
+      white-space: nowrap;
+    }
+
+    .dropdown-toggle::after {
+      content: "";
+      display: inline-block;
+      margin-left: 8px;
+      border-top: 5px solid currentColor;
+      border-right: 4px solid transparent;
+      border-left: 4px solid transparent;
+      vertical-align: middle;
+    }
+
+    :root {
+      --navy: #0a1f44;
+      --navy-2: #102a5c;
+      --ink: #0f172a;
+      --body: #475569;
+      --muted: #94a3b8;
+      --line: #e2e8f0;
+      --bg: #f4f6fa;
+      --sin: #1d4ed8;
+      --sin-soft: #eff4ff;
+      --buk: #047857;
+      --buk-soft: #ecfdf5;
+      --work: #4338ca;
+      --work-soft: #eef2ff;
+      --radius: 14px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    
+    h2 {
+      scroll-margin-top: 140px; 
+    }
+
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; }
+
+    /* ===== 상단바 ===== */
+    .gnb {
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .gnb .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand:hover { color: var(--navy-2); }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--navy), #1d4ed8);
+      color: #fff;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0;
+      padding-left: 10px;
+      border-left: 1px solid var(--line);
+    }
+
+    .gnb-nav {
+      display: flex;
+      gap: 4px;
+    }
+
+    .gnb-nav a {
+      color: var(--body);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .gnb-nav a:hover {
+      background: var(--bg);
+      color: var(--navy);
+    }
+
+    .notice-bar {
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+    }
+
+    .notice-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      color: #78350f;
+    }
+
+    .notice-link:hover,
+    .notice-link:focus-visible {
+      color: #451a03;
+    }
+
+    .notice-link:hover .notice-text,
+    .notice-link:focus-visible .notice-text {
+      text-decoration: underline;
+    }
+
+    .notice-label {
+      flex: 0 0 auto;
+      background: #f59e0b;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    .notice-text {
+      flex: 1 1 0;
+      min-width: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .notice-arrow {
+      flex: 0 0 auto;
+      font-size: 1.3rem;
+      line-height: 1;
+      color: #b45309;
+    }
+
+    .hero {
+      position: relative;
+      color: #fff;
+      padding: 72px 0 120px;
+      background:
+        radial-gradient(900px 400px at 85% -10%, rgba(59, 130, 246, 0.35), transparent 60%),
+        radial-gradient(700px 400px at -10% 110%, rgba(16, 185, 129, 0.18), transparent 60%),
+        linear-gradient(160deg, #071634 0%, var(--navy) 55%, #0d2a63 100%);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 90%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 90%);
+      pointer-events: none;
+    }
+
+    .hero .container { position: relative; }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #93c5fd;
+      margin-bottom: 18px;
+    }
+
+    .hero-eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: #60a5fa;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.6vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      color: #fff;
+      margin-bottom: 18px;
+      word-break: keep-all;
+    }
+
+    .hero h1 .hl { color: #93c5fd; }
+
+    .hero-desc {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      max-width: 520px;
+      word-break: keep-all;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      line-height: 1.4;
+      background: rgba(255, 255, 255, 0.06);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-hero:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-hero.primary {
+      background: #fff;
+      color: var(--navy);
+      border-color: #fff;
+    }
+
+    .btn-hero.primary:hover,
+    details[open] > .btn-hero.primary {
+      background: #e8efff;
+      color: var(--navy);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-stat {
+      display: block;
+      padding: 26px 22px;
+      color: #fff;
+      transition: background 0.15s;
+    }
+
+    .hero-stat + .hero-stat {
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-stat:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+    .hero-stat:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+
+    .hero-stat:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-stat .num {
+      display: block;
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .hero-stat .lbl {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.65);
+      font-weight: 500;
+    }
+
+    /* ===== 섹션 ===== */
+    .main-wrap {
+      position: relative;
+      margin-top: -64px;
+    }
+
+    .port-section {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 36px;
+      margin-bottom: 28px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sec-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+
+    .sec-title::before {
+      content: "";
+      width: 6px;
+      height: 26px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+
+    .sec-desc {
+      margin: 0;
+      color: var(--body);
+      font-size: 0.95rem;
+      word-break: keep-all;
+    }
+
+    .sec-badge {
+      flex: 0 0 auto;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sec-sin  { --accent: var(--sin);  --accent-soft: var(--sin-soft); }
+    .sec-buk  { --accent: var(--buk);  --accent-soft: var(--buk-soft); }
+    .sec-work { --accent: var(--work); --accent-soft: var(--work-soft); }
+
+    /* ===== 카드 ===== */
+    .terminal-card {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      top: 0;
+      transition: top 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .terminal-card::before {
+      content: "";
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      top: -1px;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+
+    .terminal-card:hover,
+    .terminal-card:focus-within {
+      z-index: 20 !important;
+      border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.10);
+      top: -3px;
+    }
+
+    .terminal-card.is-open {
+      z-index: 20 !important;
+    }
+
+    .terminal-card:hover::before,
+    .terminal-card:focus-within::before {
+      opacity: 1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .card-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .card-meta {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 18px;
+      word-break: keep-all;
+    }
+
+    .terminal-card .dropdown,
+    .terminal-card > .btn-card {
+      margin-top: auto;
+    }
+
+    .btn-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      text-align: left;
+      line-height: 1.4;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-card:hover,
+    .btn-card:focus-visible,
+    details[open] > .btn-card {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-card.dropdown-toggle::after {
+      margin-left: 8px;
+    }
+
+    .btn-card .ext {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    /* ===== 드롭다운 ===== */
+    .dropdown-menu {
+      z-index: 10000 !important;
+      min-width: 220px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+    }
+
+    .dropdown-item {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink);
+      padding: 9px 12px;
+      border-radius: 8px;
+    }
+
+    .dropdown-item:hover,
+    .dropdown-item:focus {
+      background: var(--bg);
+      color: var(--navy);
+    }
+
+    .dropdown-item:active {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    /* ===== 푸터 ===== */
+    footer {
+      margin-top: 60px;
+      padding: 40px 0 32px;
+      background-color: #071634;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .foot-brand {
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+
+    .foot-desc {
+      font-size: 0.88rem;
+      margin-bottom: 0;
+      word-break: keep-all;
+    }
+
+    @media (max-width: 991.98px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 767.98px) {
+      .container { padding: 0 14px; }
+      .card-grid { grid-template-columns: 1fr; gap: 12px; }
+      .foot-row { flex-direction: column; align-items: flex-start; }
+      .foot-right { text-align: left; }
+      .hero h1 { font-size: 1.75rem; }
+      .hero-desc { font-size: 0.95rem; }
+      .btn-hero { padding: 10px 14px; font-size: 0.88rem; }
+
+      .gnb { position: static; }
+      h2 { scroll-margin-top: 16px; }
+
+      .gnb-nav,
+      .brand-sub { display: none; }
+
+      .hero { padding: 48px 0 104px; }
+
+      .hero-stat { padding: 18px 14px; }
+      .hero-stat .num { font-size: 1.7rem; }
+
+      .port-section { padding: 24px 18px; border-radius: 16px; }
+
+      .sec-head { flex-direction: column; align-items: flex-start; }
+      .sec-title { font-size: 1.5rem; }
+
+      .terminal-card { padding: 18px; }
+      .terminal-card::before { left: 18px; right: 18px; }
+      .card-top { margin-bottom: 10px; }
+      .card-icon { width: 38px; height: 38px; font-size: 0.88rem; }
+      .card-title { font-size: 1.15rem; margin-bottom: 14px; }
+      .btn-card { padding: 12px 14px; font-size: 0.92rem; }
+      .terminal-card .dropdown-menu { min-width: 0; width: 100%; }
+      .terminal-card .dropdown-item { white-space: normal; padding: 11px 12px; font-size: 0.95rem; }
+      .terminal-card:hover,
+      .terminal-card:focus-within { top: 0; }
+    }
+
+ 
+    :root {
+      --navy: #191f28;
+      --navy-2: #333d4b;
+      --ink: #191f28;
+      --body: #4e5968;
+      --muted: #8b95a1;
+      --line: #f2f4f6;
+      --bg: #f2f4f6;
+      --sin: #3182f6;
+      --sin-soft: #e8f3ff;
+      --buk: #03b26c;
+      --buk-soft: #e5f8ef;
+      --work: #f08c00;
+      --work-soft: #fff4e0;
+      --radius: 20px;
+    }
+
+    body { background-color: var(--bg); letter-spacing: -0.02em; }
+
+    /* 상단바 */
+    .gnb { background: rgba(255, 255, 255, 0.9); border-bottom: none; }
+    .gnb .container { height: 56px; }
+    .brand, .brand:hover { color: var(--ink); font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-mark { background: var(--sin); border-radius: 10px; width: 30px; height: 30px; }
+    .brand-sub { border-left: none; padding-left: 0; color: var(--muted); }
+    .gnb-nav a { color: var(--body); border-radius: 10px; font-weight: 600; }
+    .gnb-nav a:hover { background: var(--bg); color: var(--ink); }
+
+    /* 공지: 흰 둥근 카드 */
+    .notice-bar { background: transparent; border-bottom: none; }
+    .notice-bar .container { padding-top: 12px; }
+    .notice-link {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px 18px;
+      color: var(--ink);
+    }
+    .notice-link:hover, .notice-link:focus-visible { color: var(--ink); }
+    .notice-label { background: #fff4e0; color: #f08c00; border-radius: 8px; }
+    .notice-arrow { color: var(--muted); }
+
+    /* 히어로: 밝고 짧게 */
+    .hero { background: transparent; color: var(--ink); padding: 32px 0 24px; }
+    .hero::before { display: none; }
+    .hero-grid { align-items: end; }
+    .hero-eyebrow { color: var(--sin); letter-spacing: 0.02em; font-size: 0.85rem; margin-bottom: 8px; }
+    .hero-eyebrow::before { display: none; }
+    .hero h1 { color: var(--ink); font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: -0.04em; margin-bottom: 16px; }
+    .hero h1 .hl { color: var(--sin); }
+
+    .btn-hero { border-radius: 14px; }
+    .btn-hero.primary { background: var(--sin); color: #fff; border: none; padding: 13px 20px; }
+    .btn-hero.primary:hover,
+    details[open] > .btn-hero.primary { background: #1b64da; color: #fff; }
+
+    .hero-stats { background: #fff; border: none; border-radius: 20px; backdrop-filter: none; }
+    .hero-stat { color: var(--ink); padding: 20px; }
+    .hero-stat + .hero-stat { border-left: 1px solid var(--line); }
+    .hero-stat:first-child { border-radius: 20px 0 0 20px; }
+    .hero-stat:last-child { border-radius: 0 20px 20px 0; }
+    .hero-stat:hover { background: #f9fafb; color: var(--ink); }
+    .hero-stat .num { color: var(--sin); font-size: 1.9rem; }
+    .hero-stat .lbl { color: var(--muted); }
+
+    /* 섹션: 흰 둥근 그룹 */
+    .main-wrap { margin-top: 0; }
+    .port-section { background: #fff; border: none; border-radius: 24px; padding: 26px 28px 18px; margin-bottom: 16px; box-shadow: none; }
+    .sec-head { border-bottom: none; padding-bottom: 0; margin-bottom: 10px; align-items: center; }
+    .sec-eyebrow { font-size: 0.72rem; letter-spacing: 0.06em; margin-bottom: 2px; }
+    .sec-title { font-size: 1.4rem; margin-bottom: 2px; }
+    .sec-title::before { display: none; }
+    .sec-desc { font-size: 0.88rem; color: var(--muted); }
+    .sec-badge { border-radius: 10px; }
+
+    /* 카드 → 목록 한 줄 (아이콘 | 이름·링크 수 | 버튼) */
+    .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+    .terminal-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: "icon title btn" "icon meta btn";
+      align-items: center;
+      column-gap: 14px;
+      row-gap: 2px;
+      padding: 14px 8px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+    }
+    .card-grid > div:nth-last-child(-n+2) .terminal-card { border-bottom: none; }
+    .terminal-card::before { display: none; }
+    .terminal-card:hover,
+    .terminal-card:focus-within { top: 0; background: #f9fafb; border-radius: 14px; box-shadow: none; border-color: var(--line); }
+    .card-top { display: contents; }
+    .card-icon { grid-area: icon; width: 46px; height: 46px; border-radius: 15px; font-size: 0.9rem; }
+    .card-title { grid-area: title; margin: 0; font-size: 1.05rem; font-weight: 700; align-self: end; }
+    .card-meta { grid-area: meta; align-self: start; letter-spacing: 0; font-weight: 500; font-size: 0.8rem; text-transform: lowercase; }
+    .terminal-card .dropdown,
+    .terminal-card > .btn-card { grid-area: btn; margin-top: 0; }
+
+    .btn-card {
+      width: auto;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--navy-2);
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-card:hover,
+    .btn-card:focus-visible,
+    details[open] > .btn-card { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-card.dropdown-toggle::after { margin-left: 4px; }
+
+    /* 드롭다운: 버튼 오른쪽 아래로 떠오르는 시트 */
+    .dropdown-menu { border: none; border-radius: 18px; padding: 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.14); }
+    .terminal-card .dropdown-menu { left: auto; right: 0; min-width: 210px; }
+    .dropdown-item { border-radius: 12px; padding: 12px 14px; font-weight: 500; }
+    .dropdown-item:hover, .dropdown-item:focus { background: var(--bg); color: var(--ink); }
+    .dropdown-item:active { background: var(--sin); color: #fff; }
+
+    /* 푸터 */
+    footer { background: transparent; color: var(--muted); margin-top: 24px; padding: 24px 0 40px; }
+    .foot-brand { color: var(--ink); }
+
+    @media (max-width: 991.98px) {
+      .card-grid { grid-template-columns: 1fr; }
+      .card-grid > div:nth-last-child(2) .terminal-card { border-bottom: 1px solid var(--line); }
+      .hero-grid { gap: 20px; }
+    }
+    @media (max-width: 767.98px) {
+      .hero { padding: 20px 0 16px; }
+      .hero h1 { font-size: 1.6rem; }
+      .port-section { padding: 22px 16px 10px; border-radius: 22px; }
+      .sec-head { flex-direction: row; align-items: center; }
+      .sec-desc { display: none; }
+      .terminal-card { padding: 12px 4px; }
+      .card-icon { width: 42px; height: 42px; font-size: 0.82rem; }
+      .card-title { font-size: 1rem; margin: 0; }
+      .btn-card { padding: 8px 12px; font-size: 0.82rem; }
+      .terminal-card .dropdown-menu { min-width: 200px; width: auto; }
+    }
+      /* 메뉴가 열린 카드는 hover/터치된 다른 카드(20)보다 항상 위로 */
+    .terminal-card.is-open,
+    .terminal-card:has(details[open]) { z-index: 100 !important; }
+      /* 기타 항만 접이식 */
+    .sec-etc { --accent: #475569; --accent-soft: #f1f5f9; }
+    .etc-wrap { margin-top: 16px; }
+    .etc-toggle { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; font-size: 1rem; -webkit-tap-highlight-color: transparent; }
+    .etc-toggle::-webkit-details-marker { display: none; }
+    .etc-toggle::marker { content: ""; }
+    .etc-toggle small { color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
+    .etc-arrow { transition: transform .2s; color: var(--muted); }
+    .etc-wrap[open] .etc-arrow { transform: rotate(180deg); }
+    .etc-wrap[open] .etc-toggle { margin-bottom: 16px; }
+  
+    /* ===== 홈 화면 추가 버튼 ===== */
+    .install-row { display: flex; gap: 8px; margin-top: 12px; max-width: 420px; }
+    .btn-install {
+      flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+      padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line);
+      background: #fff; color: var(--ink); font-size: 0.85rem; font-weight: 700;
+    }
+    .btn-install:hover { background: var(--sin-soft); color: var(--sin); }
+    .install-guide { display: none; position: fixed; inset: 0; z-index: 9998; background: rgba(0,0,0,.55);
+      align-items: flex-end; justify-content: center; padding: 16px; }
+    .install-guide.show { display: flex; }
+    .install-guide .box { background: #fff; color: var(--ink); border-radius: 18px; padding: 20px; width: 100%; max-width: 380px; }
+    .install-guide h5 { font-weight: 800; font-size: 1.05rem; margin-bottom: 12px; }
+    .install-guide ol { padding-left: 20px; margin: 0 0 14px; }
+    .install-guide li { margin-bottom: 8px; line-height: 1.5; }
+    .install-guide .close { width: 100%; padding: 11px; border: 0; border-radius: 12px; background: var(--sin); color: #fff; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="gnb">
+  <div class="container">
+    <a class="brand" href="./calc.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </span>
+      TALLY
+      <span class="brand-sub">부산항 터미널 통합 조회</span>
+    </a>
+    <nav class="gnb-nav" aria-label="섹션 바로가기">
+      <a href="#shinhang">신항</a>
+      <a href="#bukhang">북항</a>
+      <a href="#eobmu">업무</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 공지사항: 글(notice-text)과 주소(href)만 고치면 됩니다. 공지를 없애려면 이 <div class="notice-bar"> 전체를 지우세요 -->
+<div class="notice-bar" role="note">
+  <div class="container">
+    <a class="notice-link" href="https://hyccledu.com/" target="_blank" rel="noopener noreferrer">
+      <span class="notice-label">공지</span>
+      <span class="notice-text">12.1~12.30 하반기교육</span>
+      <span class="notice-arrow" aria-hidden="true">›</span>
+    </a>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <span class="hero-eyebrow">BUSAN PORT · TALLY PORTAL</span>
+        <h1>부산항 컨테이너 터미널<br><span class="hl">TALLY APP</span></h1>
+
+
+        <div class="hero-actions">
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-hero primary dropdown-toggle">해양 공사</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="http://www.hyccl.com/bbs/board.php?bo_table=assign&auto_login=on" target="_blank">배치 현황</a></li>
+              <li><a class="dropdown-item" href="http://www.hyccl.com/bbs/logout.php?url=/hyccl/" target="_blank">출,퇴근</a></li>
+              <li><a class="dropdown-item" href="http://www.hyccl.com/bbs/board.php?bo_table=notice" target="_blank">공지 사항</a></li>
+              <li><a class="dropdown-item" href="http://www.hyccl.com/bbs/board.php?bo_table=member" target="_blank">직원 현황</a></li>
+              <li><a class="dropdown-item" href="#" data-locked="wHjPCjTOIALYeaLvqXLkwsjiDrJu2jqSy049s+vnDHDZED/F2Vp5tJcbaB1hMeATA7MwMp9e9PNO7QetFsRRxZjZLMXUbiI=">컨 조회 🔒</a></li>
+              <li><a class="dropdown-item" href="https://hyccledu.com/" target="_blank">해양 에듀</a></li>
+            </ul>
+          </details>
+        </div>
+
+        <!-- 홈 화면 추가 버튼 (이미 설치해서 앱으로 열면 자동으로 숨겨집니다) -->
+        <div class="install-row" id="installRow">
+          <button type="button" class="btn-install" id="btnAndroid">📱 안드로이드 홈화면</button>
+          <button type="button" class="btn-install" id="btnIos">🍎 아이폰 홈화면</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="hero-stats">
+          <a class="hero-stat" href="#shinhang">
+            <span class="num">7</span>
+            <span class="lbl">신항 터미널</span>
+          </a>
+          <a class="hero-stat" href="#bukhang">
+            <span class="num">2</span>
+            <span class="lbl">북항 터미널</span>
+          </a>
+          <a class="hero-stat" href="#eobmu">
+            <span class="num">9</span>
+            <span class="lbl">업무 도구</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container main-wrap">
+
+  <!-- ===================== 신항 ===================== -->
+  <section class="port-section sec-sin">
+    <div class="sec-head">
+      <div>
+        <span class="sec-eyebrow">SINHANG · NEW PORT</span>
+        <h2 id="shinhang" class="sec-title">신항</h2>
+        <p class="sec-desc">부산 신항 컨테이너 터미널의 선석 현황과 작업 현황을 바로 확인하세요.</p>
+      </div>
+      <span class="sec-badge">7 Terminals</span>
+    </div>
+
+    <div class="card-grid">
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">BN</span>
+            <span class="card-meta">6 LINKS</span>
+          </div>
+          <h5 class="card-title">BNCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://info.bnctkorea.com/esvc/vessel/berthScheduleT" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://info.bnctkorea.com/esvc/vessel/vesselStatus" target="_blank">작업 현황</a></li>
+              <li><a class="dropdown-item" href="#" data-locked="W5dC2Y4Tw/D77hx3wI5jIagPuqlmupHGWo6bd5CFxIqxOzkgNmKdFFOyBHZLUDFwtAyZv7P2lQPzjpA8V/lkAr8KIVNjoxdUExL1Lce107JXoQ==">PDA [BNCT] 🔒</a></li>
+              <li><a class="dropdown-item" href="#" data-locked="MPnK84SiZFyvBQ/f4z0H16a0HHSA+63gOhF3SGjToblS4EZAwo1OMKUXDuztvCrda41FUEk7VZ0MA2LRN6Q5swIw/3274kA=">컨 조회[해양] 🔒</a></li>
+              <li><a class="dropdown-item" href="#" data-locked="mpkvH+kNHMywrpJ5lO0zNmli9XJMfIoy4Mh/AwCfqtMpDZtOj3PAnOEEaz2Dg80/SgeHVITlZxYsOtvEZR6Ot85KjnaeeA1E4QrI5MY2fPMY7mT3e5ePA8k=">컨 조회[BNCT] 🔒</a></li>
+              <li><a class="dropdown-item" href="https://puls2.pulmuone.com/src/php/intro/intro.php" target="_blank">식당 메뉴</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">BC</span>
+            <span class="card-meta">2 LINKS</span>
+          </div>
+          <h5 class="card-title">BCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://info.bct2-4.com/infoservice/index.html" target="_blank">BCT</a></li>
+              <li><a class="dropdown-item" href="https://www.instagram.com/__inov__bct__?stkn=dDc2NWk3amF1eDZ4" target="_blank">식당 메뉴</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">DG</span>
+            <span class="card-meta">3 LINKS</span>
+          </div>
+          <h5 class="card-title">DGT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://www.dgtbusan.com/DGT/esvc/vessel/berthScheduleT" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://www.dgtbusan.com/DGT/esvc/vessel/vesselStatus" target="_blank">작업 현황</a></li>
+              <li><a class="dropdown-item" href="#" data-locked="Vt4uTbtD/uKCLLlZObzzw0lKwB4AD47aYbOtE9/OQHOz+Z3B/4mfPJjkL6Z4iI5I5idUXdhW1eU5X0uqJ/8+8N6NrwuW1q8=">컨 조회 🔒</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">HJ</span>
+            <span class="card-meta">3 LINKS</span>
+          </div>
+          <h5 class="card-title">HJNC</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://www.hjnc.co.kr/esvc/vessel/berthScheduleT" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://www.hjnc.co.kr/esvc/vessel/vesselStatus" target="_blank">작업 현황</a></li>
+              <li><a class="dropdown-item" href="#" data-locked="PXLH17Y8ucqmJyEhZpxBbmOvAZdExNDHvVXgj+2fy0O87o/bRnr3wx/PtjD5rOlkonc393Iok+HfNc08/uHMs1LilIckAKE=">베이 플랜 🔒</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">HP</span>
+            <span class="card-meta">4 LINKS</span>
+          </div>
+          <h5 class="card-title">HPNT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://www.hpnt.co.kr/infoservice/vessel/vslScheduleList.jsp" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://www.hpnt.co.kr/infoservice/vessel/vslWorkStatus.jsp" target="_blank">작업 현황</a></li>
+              <li><a class="dropdown-item" href="#" data-locked="ABr0SyC1YLrL+vzxTTfkAlMzRx2kbqgnVU5k8NJ99FJOPr8aDPg3PQCRfktSiVjW1LpjShkBuPqP42mj6SfmV8pwIXejrIW9iV8QlBrch1Re2Ub/IIi6RDU2TgsayB4ErsxgwVcA">컨 조회(현대) 🔒</a></li>
+              <li><a class="dropdown-item" href="https://puls2.pulmuone.com/src/php/intro/intro.php" target="_blank">식당 메뉴</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">PN</span>
+            <span class="card-meta">4 LINKS</span>
+          </div>
+          <h5 class="card-title">PNC</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://svc.pncport.com/info/CMS/Ship/Info.pnc?mCode=MN014" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://svc.pncport.com/info/CMS/Ship/ShipVslStatus.pnc?mCode=MN020" target="_blank">작업 현황</a></li>
+              <li><a class="dropdown-item" href="#" data-locked="3vaKxP1OlHTNNUT2EN2wcJwdUYr5J2M7iQO29q84yasGsnx5v4yp7OXcVVfgoqDA+wmwqHTEaGJzqsR4TXGq1oIeXPmfRh0weTvuIa1J698Zwlffnm6md+h1">PDA 🔒</a></li>
+              <li><a class="dropdown-item" href="https://foodistpnit1.creatorlink.net/" target="_blank">식당 메뉴</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">PI</span>
+            <span class="card-meta">4 LINKS</span>
+          </div>
+          <h5 class="card-title">PNIT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://www.pnitl.com/infoservice/vessel/vslScheduleList.jsp" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://www.pnitl.com/infoservice/vessel/vslWorkStatus.jsp" target="_blank">작업 현황</a></li>
+              <li><a class="dropdown-item" href="#" data-locked="HwhH3nRl2jj28LRfvKN1GTT83C5pcm0q1NQ4ssFtw9v8MrZEGD2Tug1JFb9eZAENgECUEIl4TaOk55fwc61LXKJvrH/X2d0sg4APuu6yFxfaXn/xdMw=">베이 플랜 🔒</a></li>
+              <li><a class="dropdown-item" href="https://foodistpnit1.creatorlink.net/" target="_blank">식당 메뉴</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== 북항 ===================== -->
+  <section class="port-section sec-buk">
+    <div class="sec-head">
+      <div>
+        <span class="sec-eyebrow">BUKHANG · NORTH PORT</span>
+        <h2 id="bukhang" class="sec-title">북항</h2>
+        <p class="sec-desc">부산 북항 컨테이너 터미널의 선석 현황과 작업 현황을 바로 확인하세요.</p>
+      </div>
+      <span class="sec-badge">2 Terminals</span>
+    </div>
+
+    <div class="card-grid">
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">BK</span>
+            <span class="card-meta">2 LINKS</span>
+          </div>
+          <h5 class="card-title">BIT＆KBCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://info.bptc.co.kr/content/sw/frame/berth_status_text_frame_sw_kr.jsp?p_id=BETX_SH_KR&snb_num=2&snb_div=service" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://info.bptc.co.kr/content/index.jsp" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">HB</span>
+            <span class="card-meta">2 LINKS</span>
+          </div>
+          <h5 class="card-title">HBCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://custom.hktl.com/jsp/T01/sunsuk.jsp" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://custom.hktl.com/jsp/T03/bonsun.jsp" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!--업무-->
+
+  <section class="port-section sec-work">
+    <div class="sec-head">
+      <div>
+        <span class="sec-eyebrow">WORK · TOOLS &amp; REFERENCE</span>
+        <h2 id="eobmu" class="sec-title">업무</h2>
+        <p class="sec-desc">항해 정보, 날씨, 위험물, 도선 정보 등 현장 업무에 필요한 자료 모음입니다.</p>
+      </div>
+      <span class="sec-badge">9 Tools</span>
+    </div>
+
+    <div class="card-grid">
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">항</span>
+            <span class="card-meta">AIS</span>
+          </div>
+          <h5 class="card-title">항해 정보</h5>
+          <a
+            class="btn-card"
+            href="https://www.marinetraffic.com/en/ais/home/centerx:-12.0/centery:25.0/zoom:4"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            MarineTraffic <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">위</span>
+            <span class="card-meta">IMDG</span>
+          </div>
+          <h5 class="card-title">위험물</h5>
+          <a
+            class="btn-card"
+            href="./classNo.PNG"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            classNo <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">날</span>
+            <span class="card-meta">WEATHER</span>
+          </div>
+          <h5 class="card-title">날씨</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://m.search.naver.com/search.naver?sm=mtb_hty.top&where=m&ssc=tab.m.all&oquery=%EA%B2%BD%EB%82%A8+%EC%B0%BD%EC%9B%90%EC%8B%9C+%EC%A7%84%ED%95%B4%EA%B5%AC+%EC%9A%A9%EC%9B%90%EB%8F%99+1329+%EB%82%A0%EC%94%A8&tqi=jrgH4sqoiLcv7KKII%2Fs-374049&query=%EA%B2%BD%EB%82%A8+%EC%B0%BD%EC%9B%90%EC%8B%9C+%EC%A7%84%ED%95%B4%EA%B5%AC+%EC%9A%A9%EC%9B%90%EB%8F%99+%EB%82%A0%EC%94%A8&ackey=cnmrnd8a" target="_blank">신항 날씨</a></li>
+              <li><a class="dropdown-item" href="https://m.search.naver.com/search.naver?sm=mtb_hty.top&where=m&ssc=tab.m.all&oquery=%EA%B0%90%EB%A7%8C%EC%A0%9C1%EB%8F%99+%EB%82%A0%EC%94%A8%5D%28https%3A%2F%2Fm.search.naver.com%2Fsearch.naver%3Fquery%3D%EA%B0%90%EB%A7%8C%EC%A0%9C1%EB%8F%99+%EB%82%A0%EC%94%A8&tqi=jrgGPdqXKcCssSH%2FPps-027100&query=%EA%B0%90%EB%A7%8C%EC%A0%9C1%EB%8F%99+%EB%82%A0%EC%94%A8&ackey=pgcnr56c" target="_blank">북항 날씨</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">노</span>
+            <span class="card-meta">NOTION</span>
+          </div>
+          <h5 class="card-title">터미널업무노트</h5>
+          <a
+            class="btn-card"
+            href="https://laced-zebu-8a2.notion.site/37b648cf1d3580dea288cde02bf4e005"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            NoTion <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">DC</span>
+            <span class="card-meta">5 VIEWS</span>
+          </div>
+          <h5 class="card-title">DRY CONT'R</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">방향별 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="./(DC)BS'.jpg" target="_blank">BOTTOM</a></li>
+              <li><a class="dropdown-item" href="./(DC)FS'.jpg" target="_blank">FRONT</a></li>
+              <li><a class="dropdown-item" href="./(DC)LS'.jpg" target="_blank">LEFT</a></li>
+              <li><a class="dropdown-item" href="./(DC)REARS'.jpg" target="_blank">REAR</a></li>
+              <li><a class="dropdown-item" href="./(DC)TS'.jpg" target="_blank">TOP</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <!-- 선사별 타임키퍼 작성 요령 -->
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">TK</span>
+            <span class="card-meta">GUIDE</span>
+          </div>
+          <h5 class="card-title">선사별타임키퍼</h5>
+          <a
+            class="btn-card"
+            href="./TIMEKEEPER.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            TIMEKEEPER <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">SN</span>
+            <span class="card-meta">NOTE</span>
+          </div>
+          <h5 class="card-title">ShipNote</h5>
+          <a
+            class="btn-card"
+            href="./ShipNote"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ShipNote <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div> -->
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">도</span>
+            <span class="card-meta">PILOT</span>
+          </div>
+          <h5 class="card-title">부산항도선사홈</h5>
+          <a
+            class="btn-card"
+            href="http://www.busanpilot.co.kr/main/home"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            부산항도선사회 <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+<!-- ------------------도선 모니터링-------------- -->
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">모</span>
+            <span class="card-meta">LIVE</span>
+          </div>
+          <h5 class="card-title">도선모니터링</h5>
+          <a
+            class="btn-card"
+            href="http://www.busanpilot.co.kr/popup/monitoring"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            도선모니터링 <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+<!-- --------------------------------------- -->
+		<!-- ------------------씰-------------- -->
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">SEAL</span>
+            <span class="card-meta">SEAL</span>
+          </div>
+          <h5 class="card-title">선사별 SEAL</h5>
+          <a
+            class="btn-card"
+            href="https://m.blog.naver.com/yangddooo/222850178663"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            양또블로그 <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+<!-- --------------------------------------- -->
+
+    </div>
+  </section>
+
+  <!-- ===================== 기타 항만 (접이식) ===================== -->
+  <details class="etc-wrap">
+    <summary class="etc-toggle">
+      <span><b>기타 항만</b> <small>인천 · 평택 · 군산 · 광양 · 울산</small></span>
+      <span class="etc-arrow" aria-hidden="true">▾</span>
+    </summary>
+    <section class="port-section sec-etc">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">OTHER PORTS</span>
+          <h2 id="etc" class="sec-title">기타 항만</h2>
+          <p class="sec-desc">부산 외 항만 컨테이너 터미널의 선석·작업 현황입니다.</p>
+        </div>
+        <span class="sec-badge">10 Terminals</span>
+      </div>
+
+    <div class="card-grid">
+
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">HJ</span>
+            <span class="card-meta">인천 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">HJIT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://esvc2.hjit.co.kr/HJIT/esvc/vessel/berthScheduleG?chkShape=Y" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://esvc2.hjit.co.kr/HJIT/esvc/vessel/vesselStatus" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">SN</span>
+            <span class="card-meta">인천 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">SNCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://snct.sun-kwang.co.kr/infoservice/webpage/vessel/vslScheduleChart.jsp" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://snct.sun-kwang.co.kr/infoservice/webpage/vessel/vslWorkStatus.jsp" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">E1</span>
+            <span class="card-meta">인천 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">E1CT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://www.e1ct.co.kr/info/terminal/berthGraphic" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://www.e1ct.co.kr/info/terminal/vesselWork" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">IC</span>
+            <span class="card-meta">인천 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">ICT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://service.psa-ict.co.kr/webpage/vessel/vslScheduleChart.jsp" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://service.psa-ict.co.kr/webpage/vessel/vslWorkStatus.jsp" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">PC</span>
+            <span class="card-meta">평택 · 1 LINK</span>
+          </div>
+          <h5 class="card-title">PCTC</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="http://www.pnct.co.kr/infoservice/index.html" target="_blank">e-서비스</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">IG</span>
+            <span class="card-meta">군산 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">IGCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="http://www.igct.co.kr/e-service/?m=B&amp;s=3" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="http://www.igct.co.kr/e-service/" target="_blank">e-서비스</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">GW</span>
+            <span class="card-meta">광양 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">GWCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="http://www.gwct.co.kr/sub/sub_B3" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="http://www.gwct.co.kr/sub/sub_B1" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">KI</span>
+            <span class="card-meta">광양 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">KIT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://info.kitl.com/jsp/T01/sunsuk.jsp" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://info.kitl.com/jsp/T03/bonsun.jsp" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">UN</span>
+            <span class="card-meta">울산 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">UNCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="http://www.unct.co.kr/eservice/#/ES010_105" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="http://www.unct.co.kr/eservice/#/ES010_110" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <div>
+        <div class="terminal-card">
+          <div class="card-top">
+            <span class="card-icon">JU</span>
+            <span class="card-meta">울산 · 2 LINKS</span>
+          </div>
+          <h5 class="card-title">JUCT</h5>
+          <details class="dropdown" name="tally-menu">
+            <summary class="btn-card dropdown-toggle">자세히 보기</summary>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="https://www.juct.co.kr/Service/01.asp?ui=4" target="_blank">선석 현황</a></li>
+              <li><a class="dropdown-item" href="https://www.juct.co.kr/Service/01.asp?ui=8" target="_blank">작업 현황</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+
+    </div>
+    </section>
+  </details>
+
+</div>
+
+
+<footer>
+    <div class="container">
+        <!-- 실시간 날씨 정보 표시 영역 -->
+        <!-- <div class="row mb-4 justify-content-center text-start">
+            <div class="col-md-5 mb-3 mb-md-0 bg-secondary bg-opacity-25 p-3 rounded-3 border border-secondary">
+                <h6 class="fw-bold text-info mb-2">⚓ 신항 </h6>
+                <div id="sinhang-weather" class="small text-light">
+                    데이터를 불러오는 중...
+                </div>
+              <br>
+             신항 관측소 (지점번호: 255 - 가덕도 등 인근 방재관측망)
+주소: 부산광역시 강서구 가덕도 일대 (신항만 및 남해안 인근 방재 기상관측장비 위치)
+            </div>
+            <div class="col-md-5 bg-secondary bg-opacity-25 p-3 rounded-3 border border-secondary">
+                <h6 class="fw-bold text-success mb-2">⚓ 북항 </h6>
+                <div id="bukhang-weather" class="small text-light">
+                    데이터를 불러오는 중...
+                </div>
+                            <br>
+
+              북항 관측소 (지점번호: 159 - 부산)
+              주소: 부산광역시 중구 복병산길32번길 5-11 (부산 기상관측소 기준)
+            </div>
+        </div> -->
+
+        <div class="foot-row">
+          <div>
+            <div class="foot-brand">TALLY APP</div>
+            <p class="foot-desc">부산신항·북항 TALLY, HATCH CLERK, 컨테이너 검수사를 위한 터미널 조회 서비스</p>
+          </div>
+          <div class="foot-right">
+            <!--  <p class="foot-small">© 2026 KAE JAM OM. All rights reserved.</p> -->
+            <!-- <p class="mb-2">© 문의 → rlatlqktp12345@gmail.com</p> -->
+            <p class="foot-small">
+                <a href="https://hits.sh/rlatlqktp12345-ctrl.github.io/kaejamom/"><img alt="Hits" src="https://hits.sh/rlatlqktp12345-ctrl.github.io/kaejamom.svg?style=flat-square&label=ship&color=555555"/></a>
+            </p>
+          </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+  // ===== 드롭다운 보조 스크립트 (메뉴 자체는 <details>라서 스크립트 없이도 열고 닫힘) =====
+  (function () {
+    function openMenus() { return document.querySelectorAll('details.dropdown[open]'); }
+
+    // 메뉴 하나를 열면 다른 메뉴는 닫고, 열린 카드는 맨 위로
+    document.addEventListener('toggle', function (e) {
+      var d = e.target;
+      if (!d.matches || !d.matches('details.dropdown')) return;
+      var card = d.closest('.terminal-card');
+      if (card) card.classList.toggle('is-open', d.open);
+      if (d.open) openMenus().forEach(function (o) { if (o !== d) o.open = false; });
+    }, true);
+
+    // 메뉴 밖을 누르거나 메뉴 안의 링크를 누르면 닫기 (링크는 그대로 새 탭으로 열림)
+    document.addEventListener('click', function (e) {
+      var inMenu = e.target.closest('details.dropdown');
+      var item = e.target.closest('.dropdown-item');
+      openMenus().forEach(function (o) {
+        if (o !== inMenu || item) o.open = false;
+      });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') openMenus().forEach(function (o) { o.open = false; });
+    });
+  })();
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+    // 캐시 방지 및 절대 경로 적용
+    fetch('./data/weather.json?t=' + new Date().getTime())
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+        })
+        .then(data => {
+            // 신항 날씨 업데이트
+         // 신항 날씨 업데이트
+        if (data.신항 && !data.신항.error) {
+            const s = data.신항;
+            const rainS = (s['강수량_mm'] !== null && s['강수량_mm'] >= 0.1) ? s['강수량_mm'] + ' mm' : '0 mm';
+            document.getElementById('sinhang-weather').innerHTML =
+                `🌡️ 기온: <strong>${s['기온_C'] !== null ? s['기온_C'] + '°C' : '정보 없음'}</strong> | ` +
+                `💧 습도: <strong>${s['습도_%'] !== null ? s['습도_%'] + '%' : '정보 없음'}</strong><br>` +
+                `💨 풍속: <strong>${s['풍속_ms'] !== null ? s['풍속_ms'] + ' m/s' : '정보 없음'}</strong> | ` +
+                `🌧️ 강수량: <strong>${rainS}</strong><br>` +
+                `<span class="text-white-50">(${formatTime(s.관측시각)})</span>`;
+        } else {
+            document.getElementById('sinhang-weather').innerText = "신항 데이터를 불러오지 못했습니다.";
+        }
+
+        // 북항 날씨 업데이트
+        if (data.북항 && !data.북항.error) {
+            const b = data.북항;
+            const rainB = (b['강수량_mm'] !== null && b['강수량_mm'] >= 0.1) ? b['강수량_mm'] + ' mm' : '0 mm';
+            document.getElementById('bukhang-weather').innerHTML =
+                `🌡️ 기온: <strong>${b['기온_C'] !== null ? b['기온_C'] + '°C' : '정보 없음'}</strong> | ` +
+                `💧 습도: <strong>${b['습도_%'] !== null ? b['습도_%'] + '%' : '정보 없음'}</strong><br>` +
+                `💨 풍속: <strong>${b['풍속_ms'] !== null ? b['풍속_ms'] + ' m/s' : '정보 없음'}</strong> | ` +
+                `🌧️ 강수량: <strong>${rainB}</strong><br>` +
+                `<span class="text-white-50">(${formatTime(b.관측시각)})</span>`;
+        } else {
+            document.getElementById('bukhang-weather').innerText = "북항 데이터를 불러오지 못했습니다.";
+        }
+        })
+        .catch(error => {
+            console.error('날씨 데이터 로드 실패:', error);
+            document.getElementById('sinhang-weather').innerText = "데이터 로드 오류";
+            document.getElementById('bukhang-weather').innerText = "데이터 로드 오류";
+        });
+});
+  function formatTime(t) {
+    if (!t || t.length !== 12) return t;
+    return `${t.substring(0,4)}/${t.substring(4,6)}/${t.substring(6,8)} ${t.substring(8,10)}:${t.substring(10,12)}`;
+}
+</script>
+<div id="lockBox" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:20px">
+  <div id="lockForm" style="background:#fff;color:#222;border-radius:12px;padding:20px;width:100%;max-width:320px;font-size:15px">
+    <div style="font-weight:600;margin-bottom:4px">🔒 비밀번호 4자리를 입력해주세요</div>
+    <div style="font-size:13px;color:#666;margin-bottom:10px">문의 <a href="tel:01021091113" style="color:#06c;font-weight:600;text-decoration:underline">📞</a></div>
+    <input id="lockPw" type="password" autocomplete="off" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box">
+    <div id="lockMsg" style="color:#d33;font-size:13px;min-height:18px;margin-top:6px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+      <button type="button" id="lockCancel" style="padding:8px 14px;border:1px solid #ccc;background:#fff;border-radius:8px">취소</button>
+      <button type="button" id="lockOk" style="padding:8px 14px;border:0;background:#222;color:#fff;border-radius:8px">열기</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("lockBox"), pwIn = document.getElementById("lockPw"),
+      msg = document.getElementById("lockMsg"), current = null;
+
+  function closeBox() { box.style.display = "none"; pwIn.value = ""; msg.textContent = ""; current = null; }
+
+  document.querySelectorAll("a[data-locked]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      current = a.dataset.locked;
+      box.style.display = "flex";
+      setTimeout(function () { pwIn.focus(); }, 50);
+    });
+  });
+
+  document.getElementById("lockCancel").onclick = closeBox;
+  box.addEventListener("click", function (e) { if (e.target === box) closeBox(); });
+  pwIn.addEventListener("input", function () { msg.textContent = ""; });
+
+  pwIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); tryOpen(); } });
+  document.getElementById("lockOk").addEventListener("click", tryOpen);
+
+  async function tryOpen() {
+    if (!pwIn.value) { msg.textContent = "비밀번호를 입력하세요"; return; }
+    if (!window.crypto || !crypto.subtle) { msg.textContent = "이 브라우저에선 열 수 없어요 (https 주소로 접속하세요)"; return; }
+    msg.style.color = "#666"; msg.textContent = "확인 중...";
+    try {
+      var b = Uint8Array.from(atob(current), function (c) { return c.charCodeAt(0); });
+      var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pwIn.value), "PBKDF2", false, ["deriveKey"]);
+      var key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b.slice(0, 16), iterations: 200000, hash: "SHA-256" },
+        base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      var url = new TextDecoder().decode(
+        await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(16, 28) }, key, b.slice(28)));
+      msg.style.color = "#222";
+      msg.innerHTML = '이동 중... 안 넘어가면 <a href="' + url + '" target="_blank" rel="noopener" style="color:#06c;font-weight:600">여기를 눌러 이동</a>';
+      try { window.top.location.href = url; } catch (navErr) { location.href = url; }
+    } catch (err) {
+      msg.style.color = "#d33"; msg.innerHTML = '비밀번호가 틀렸어요 (문의 <a href="tel:01021091113" style="color:#06c;font-weight:600;text-decoration:underline">📞</a>)';
+    }
+  }
+})();
+</script>
+<!-- ===== 홈 화면 추가 ===== -->
+<div class="install-guide" id="guideAndroid" role="dialog" aria-modal="true">
+  <div class="box">
+    <h5>📱 안드로이드 홈 화면에 추가</h5>
+    <ol>
+      <li>크롬 오른쪽 위 <b>⋮</b> 메뉴를 누르세요<br><small>(삼성 인터넷은 아래쪽 <b>≡</b> 메뉴)</small></li>
+      <li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르세요</li>
+      <li><b>추가</b>를 누르면 끝!</li>
+    </ol>
+    <button type="button" class="close" data-close>확인</button>
+  </div>
+</div>
+<div class="install-guide" id="guideIos" role="dialog" aria-modal="true">
+  <div class="box">
+    <h5>🍎 아이폰 홈 화면에 추가</h5>
+    <ol>
+      <li><b>사파리</b>로 이 페이지를 여세요<br><small>(카카오톡 등에서 열었으면 사파리로 열기)</small></li>
+      <li>아래쪽 <b>공유 버튼(□↑)</b>을 누르세요</li>
+      <li>목록을 내려서 <b>홈 화면에 추가</b>를 누르세요</li>
+      <li>오른쪽 위 <b>추가</b>를 누르면 끝!</li>
+    </ol>
+    <button type="button" class="close" data-close>확인</button>
+  </div>
+</div>
+<script>
+(function () {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+
+  var row = document.getElementById('installRow');
+  var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (installed) { row.style.display = 'none'; return; }
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function () { row.style.display = 'none'; deferred = null; });
+
+  function show(id) { document.getElementById(id).classList.add('show'); }
+  document.querySelectorAll('.install-guide').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      if (e.target === g || e.target.hasAttribute('data-close')) g.classList.remove('show');
+    });
+  });
+
+  // 안드로이드: 설치 창을 바로 띄우고, 안 되는 브라우저면 방법 안내
+  document.getElementById('btnAndroid').addEventListener('click', function () {
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.finally(function () { deferred = null; });
+    } else {
+      show('guideAndroid');
+    }
+  });
+
+  // 아이폰: 애플이 자동 추가를 막아서 방법 안내
+  document.getElementById('btnIos').addEventListener('click', function () { show('guideIos'); });
+})();
+</script>
+</body>
+
+</html>
