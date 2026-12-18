@@ -447,7 +447,7 @@ function workCard(v) {
     qt.append(el('b', '', q.qc), el('span', 'sub', `${qp}% · 남은 ${(q.leftDis + q.leftLod).toLocaleString()}개`));
     box.append(qt, bar(qp));
     const s = el('div', 'sub');
-    s.textContent = `양하 ${q.doneDis}/${q.totalDis} · 적하 ${q.doneLod}/${q.totalLod}`;
+    s.textContent = `양하 ${q.doneDis}/${q.totalDis} (잔여 ${q.leftDis}) · 적하 ${q.doneLod}/${q.totalLod} (잔여 ${q.leftLod})`;
     box.append(s);
     c.append(box);
   });
