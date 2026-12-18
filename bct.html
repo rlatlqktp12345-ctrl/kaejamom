@@ -66,6 +66,9 @@
   .vbar small { display: block; font-size: 10px; opacity: .92; }
   .vbar { z-index: 2; }
   .vbar.dim { opacity: .18; }
+  .vbar.half { padding: 4px 3px 4px 4px; }
+  .vbar.half b { font-size: 10.5px; overflow-wrap: anywhere; }
+  .vbar.half small, .vbar.half .tag { font-size: 9px; overflow-wrap: anywhere; }
   .vbar.hit { outline: 3px solid #191f28; outline-offset: 1px; z-index: 4; }
   .daybar { display: flex; gap: 6px; margin: 0 0 10px; }
   .daybar button { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #fff; font-size: 20px; font-weight: 800; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
@@ -302,15 +305,49 @@ function renderChart() {
     const col = el('div', 'ch-col'); col.style.gridColumn = ci + 2; col.style.gridRow = 1; body.append(col);
     // 같은 선석에서 시간이 겹치면 칸을 나눠서 표시
     const list = rows.filter(r => r.berthNo === c).sort((a, b) => toDate(a.etb) - toDate(b.etb));
-    const lanes = [];
-    list.forEach(r => { const st = toDate(r.etb); let i = lanes.findIndex(e => e <= st); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = toDate(r.etd); r._lane = i; });
-    const n = Math.max(1, lanes.length);
+    // ===== BCT 웹 차트처럼: 선석 안에서 비트 위치대로 그리기 =====
+    // bitt 예: '21(33-4M)38' → 앞(Head) 21 ~ 뒤(Stern) 38
+    const bittOf = (r) => { const m = (r.bitt || '').match(/^(\d+)\(.*\)(\d+)$/); return m ? [Math.min(+m[1], +m[2]), Math.max(+m[1], +m[2])] : null; };
+    const spans = list.map(bittOf).filter(Boolean);
+    const bMin = spans.length ? Math.min(...spans.map(x => x[0])) : 0;
+    const bMax = spans.length ? Math.max(...spans.map(x => x[1])) : 1;
+    const MIN_W = 50;   // 아무리 작은 배도 칸의 50% 이상 (글자가 보이게)
+    list.forEach(r => {
+      const sp = bittOf(r);
+      if (!sp || bMax <= bMin) { r._left = 0; r._w = 100; return; }
+      let left = (sp[0] - bMin) / (bMax - bMin + 1) * 100;
+      let w = (sp[1] - sp[0] + 1) / (bMax - bMin + 1) * 100;
+      if (w < MIN_W) { left = Math.max(0, Math.min(100 - MIN_W, left + w / 2 - MIN_W / 2)); w = MIN_W; }
+      r._left = left; r._w = w;
+    });
+    // 시간이 겹치는 배끼리 묶어서, 그려진 자리까지 겹치면(서로 가리면) 그 묶음만 반씩 나눔
+    let group = [], groupEnd = 0;
+    const closeGroup = () => {
+      const hit = group.some((a, i) => group.some((b, j) => j > i &&
+        toDate(a.etb) < toDate(b.etd) && toDate(b.etb) < toDate(a.etd) &&
+        a._left < b._left + b._w && b._left < a._left + a._w));
+      if (hit) {
+        const lanes = [];
+        group.forEach(r => { const st = toDate(r.etb); let i = lanes.findIndex(e => e <= st); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = toDate(r.etd); r._lane = i; });
+        const n = lanes.length;
+        group.forEach(r => { r._left = r._lane * 100 / n; r._w = 100 / n; });
+      }
+      group = [];
+    };
+    list.forEach(r => {
+      const st = toDate(r.etb), en = toDate(r.etd);
+      if (group.length && st >= groupEnd) closeGroup();
+      groupEnd = group.length ? new Date(Math.max(groupEnd, en)) : en;
+      group.push(r);
+    });
+    closeGroup();
     list.forEach(r => {
       const top = y(toDate(r.etb)), h = Math.max(y(toDate(r.etd)) - top, 30);
       const b = el('button', 'vbar ' + r.status);
       if (r.operColor) b.style.setProperty('--oc', r.operColor);
       b.style.top = top + 'px'; b.style.height = h + 'px';
-      b.style.left = `calc(${r._lane * 100 / n}% + 3px)`; b.style.width = `calc(${100 / n}% - 6px)`;
+      b.style.left = `calc(${r._left}% + 3px)`; b.style.width = `calc(${r._w}% - 6px)`;
+      if (r._w < 70) b.classList.add('half');   // 좁은 막대는 글자를 작게
       const lab = el('span', 'lab');
       lab.append(el('b', '', r.name));
       const tags = [r.side && r.qc ? `${sideKo(r.side)} ${r.qc}` : (r.qc || sideKo(r.side) || ''), r.pilot].filter(Boolean);
