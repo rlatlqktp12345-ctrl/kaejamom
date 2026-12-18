@@ -244,6 +244,7 @@ const matches = (r, q) => !q || `${r.name} ${r.vslVoy} ${r.operator}`.toUpperCas
 // ---------- 차트 (BCT 웹 차트 데이터) ----------
 // 위→아래가 시간, 칸이 선석 (폰 세로 화면에 맞춤)
 let chartData = null, chartLoading = false;
+const sideKo = (x) => ({ S: '우현', P: '좌현' }[x] || x);   // S=Starboard 우현, P=Port 좌현
 const statusKoAll = { Working: '작업중', Planned: '예정', Departed: '출항' };
 
 async function loadChart() {
@@ -312,7 +313,7 @@ function renderChart() {
       b.style.left = `calc(${r._lane * 100 / n}% + 3px)`; b.style.width = `calc(${100 / n}% - 6px)`;
       const lab = el('span', 'lab');
       lab.append(el('b', '', r.name));
-      const tags = [r.side && r.qc ? `${r.side} ${r.qc}` : (r.qc || ''), r.pilot].filter(Boolean);
+      const tags = [r.side && r.qc ? `${sideKo(r.side)} ${r.qc}` : (r.qc || sideKo(r.side) || ''), r.pilot].filter(Boolean);
       if (tags.length && h >= 40) { const tg = el('small'); tags.forEach(x => tg.append(el('span', 'tag', x), document.createTextNode(' '))); lab.append(tg); }
       if (h >= 58) { const d1 = r.etb.slice(8, 10), d2 = r.etd.slice(8, 10); lab.append(el('small', '', d1 === d2 ? `${hm(r.etb)}~${hm(r.etd)}` : `${+d1}일 ${hm(r.etb)}~${+d2}일 ${hm(r.etd)}`)); }
       if (h >= 74) lab.append(el('small', '', `${r.dis}/${r.lod}/${r.sft}`));
@@ -356,7 +357,7 @@ function openInfo(r) {
     ['CCT(반입마감)', r.cct], ['ETB(접안)', r.etb], ['ETD(출항)', r.etd],
     ['작업시작', r.workStart], ['작업완료', r.workEnd],
     ['양하/적하/SFT', `${r.dis.toLocaleString()} / ${r.lod.toLocaleString()} / ${r.sft.toLocaleString()}`],
-    ['QC 대수', r.qc], ['접안 방향', r.side], ['도선/자력', r.pilot],
+    ['QC 대수', r.qc], ['접안 방향', sideKo(r.side)], ['도선/자력', r.pilot],
     ['비트 H(B)S', r.bitt], ['LOA(m)', r.loa ? r.loa.toFixed(2) : ''],
     ['줄잡이업체', r.lineCop], ['REMARK', r.remark],
   ];
