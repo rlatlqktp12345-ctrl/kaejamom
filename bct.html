@@ -460,9 +460,10 @@ function workCard(v) {
   const c = el('div', 'wcard');
   c.id = 'w-' + (v.berth.match(/^\d+/) || [''])[0];   // 예: w-2 (2선석)
   const top = el('div', 'top');
-  top.append(el('div', 'name', v.label.replace(/\(.*\)/, '')), el('span', 'berth', v.berth));
+  const code = v.label.replace(/\(.*\)/, '');            // 예: MFEE005
+  top.append(el('div', 'name', v.name || code), el('span', 'berth', v.berth));
   c.append(top);
-  c.append(el('div', 'sub', `${v.vslVoy} · 항차 ${v.inout}`));
+  c.append(el('div', 'sub', `${v.name ? code + ' · ' : ''}${v.vslVoy} · 항차 ${v.inout}`));
   const t = el('div', 'times');
   [['접안', v.actBerth || v.estBerth], ['작업시작', v.workStart], ['출항예정', v.actDep || v.estDep]]
     .forEach(([k, val]) => { const d = el('div'); d.append(el('b', '', k), document.createTextNode(short(val))); t.append(d); });
@@ -495,7 +496,15 @@ function workCard(v) {
 async function loadWork() {
   $('wgo').disabled = true; $('wmsg').textContent = '불러오는 중…';
   try {
-    const data = await (await fetch(api('work'))).json();
+    // 본선작업 데이터에는 배 이름이 없어서, 차트 데이터(오늘 기준)에서 코드로 찾아 붙임
+    const ymdNow = toInput(new Date()).replace(/-/g, '');
+    const [data, names] = await Promise.all([
+      fetch(api('work')).then(r => r.json()),
+      fetch(api('chart', `day=${ymdNow}`)).then(r => r.json()).catch(() => null),
+    ]);
+    const nameOf = {};
+    if (names && names.ok) names.rows.forEach(r => { nameOf[r.vslVoy] = r.name; });
+    if (data.ok) data.vessels.forEach(v => { v.name = nameOf[v.label.replace(/\(.*\)/, '')] || ''; });
     if (!data.ok) throw new Error(data.error || '실패');
     const list = $('wlist'); list.innerHTML = '';
     const bNo = (v) => +((v.berth.match(/^\d+/) || [99])[0]);
@@ -505,7 +514,7 @@ async function loadWork() {
     const jump = $('wjump'); jump.innerHTML = '';
     vs.forEach(v => {
       const n = bNo(v), btn = el('button', '', n + '선석');
-      btn.append(el('small', '', v.label.replace(/\(.*\)/, '')));
+      btn.append(el('small', '', v.name || v.label.replace(/\(.*\)/, '')));
       btn.onclick = () => {
         const card = $('w-' + n); if (!card) return;
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
