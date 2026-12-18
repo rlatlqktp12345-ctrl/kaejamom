@@ -110,6 +110,14 @@
   /* 본선작업 */
   #wgo { width: 100%; padding: 13px; font-size: 17px; font-weight: 700; border: 0; border-radius: 10px; background: #2b7de0; color: #fff; }
   #wgo:disabled { opacity: .5; }
+  .wjump { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
+  .wjump:empty { display: none; }
+  .wjump button { min-height: 52px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; padding: 6px 4px; }
+  .wjump button small { display: block; font-size: 11px; font-weight: 600; color: var(--body); overflow-wrap: anywhere; }
+  .wjump button:active { background: #e8f3ff; }
+  .wcard { scroll-margin-top: 70px; }
+  .wcard.flash { animation: wflash 1s ease 2; }
+  @keyframes wflash { 50% { box-shadow: 0 0 0 3px #3182f6; } }
   .wcard { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 6px solid #e05656; }
   .big { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px; }
   .pct { font-size: 30px; font-weight: 900; color: #c93636; }
@@ -146,6 +154,7 @@
 <main id="v-work" hidden>
   <button id="wgo">새로고침</button>
   <div id="wmsg" class="sub" style="text-align:center;margin:14px 0 6px">불러오는 중…</div>
+  <div id="wjump" class="wjump"></div>
   <div id="wlist"></div>
 </main>
 <main id="v-berth">
@@ -411,6 +420,7 @@ function bar(p) { const b = el('div', 'bar'); const i = el('i'); i.style.width =
 
 function workCard(v) {
   const c = el('div', 'wcard');
+  c.id = 'w-' + (v.berth.match(/^\d+/) || [''])[0];   // 예: w-2 (2선석)
   const top = el('div', 'top');
   top.append(el('div', 'name', v.label.replace(/\(.*\)/, '')), el('span', 'berth', v.berth));
   c.append(top);
@@ -450,7 +460,21 @@ async function loadWork() {
     const data = await (await fetch(api('work'))).json();
     if (!data.ok) throw new Error(data.error || '실패');
     const list = $('wlist'); list.innerHTML = '';
-    data.vessels.forEach(v => list.append(workCard(v)));
+    const bNo = (v) => +((v.berth.match(/^\d+/) || [99])[0]);
+    const vs = data.vessels.slice().sort((a, b) => bNo(a) - bNo(b));   // 1선석부터 순서대로
+    vs.forEach(v => list.append(workCard(v)));
+    // 위쪽 선석 버튼: 누르면 그 선석 배 카드로 바로 이동
+    const jump = $('wjump'); jump.innerHTML = '';
+    vs.forEach(v => {
+      const n = bNo(v), btn = el('button', '', n + '선석');
+      btn.append(el('small', '', v.label.replace(/\(.*\)/, '')));
+      btn.onclick = () => {
+        const card = $('w-' + n); if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+      };
+      jump.append(btn);
+    });
     const time = new Date(data.fetchedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
     $('wmsg').textContent = data.vessels.length ? `작업 중 ${data.vessels.length}척 · ${time} 기준` : `지금 작업 중인 배가 없어요 · ${time} 기준`;
   } catch (e) {
