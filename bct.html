@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>TALLY APP | BCT 선석배정·본선작업</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: #f3f5f9; color: #1b2430; }
+  /* ===== 상단바: 캐잠옴(TALLY) 사이트와 같은 값 ===== */
+  :root { --ink: #191f28; --body: #4e5968; --muted: #8b95a1; --line: #e5e8eb; --bg: #f2f4f6; --sin: #3182f6; }
+  body { background: var(--bg) !important; color: var(--ink) !important; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important; }
+  a { text-decoration: none; }
+  .gnb { position: sticky; top: 0; z-index: 1030; background: rgba(255,255,255,.9); backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px); }
+  .gnb .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .brand, .brand:hover { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+  .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--sin); color: #fff; }
+  .brand-sub { font-size: .75rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .gnb-nav { display: flex; gap: 4px; }
+  .gnb-nav a { color: var(--body); font-weight: 600; font-size: .95rem; padding: 8px 14px; border-radius: 10px; transition: background .15s, color .15s; }
+  .gnb-nav a:hover { background: var(--bg); color: var(--ink); }
+  @media (max-width: 767.98px) {
+    .gnb { position: static; }
+    .gnb .container { padding: 0 14px; }
+    .gnb-nav, .brand-sub { display: none; }
+  }
+  /* 선석배정/본선작업 탭 (상단바 아래) */
+  .tabbar { position: sticky; top: 0; z-index: 1020; background: var(--bg); }
+  @media (min-width: 768px) { .tabbar { top: 56px; } }
+  main { max-width: 640px; margin: 0 auto; padding: 14px; }
+  .search { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input[type=date] { flex: 1; min-width: 0; font-size: 16px; padding: 10px; border: 1px solid #ccd5e0; border-radius: 10px; background: #fff; }
+  .quick { display: flex; gap: 6px; margin-top: 10px; }
+  .quick button { flex: 1; padding: 8px 0; font-size: 14px; border: 1px solid #ccd5e0; background: #fff; border-radius: 8px; color: #33465c; }
+  #go { width: 100%; margin-top: 10px; padding: 13px; font-size: 17px; font-weight: 700; border: 0; border-radius: 10px; background: #2b7de0; color: #fff; }
+  #go:disabled { opacity: .5; }
+  #q { width: 100%; margin-top: 12px; font-size: 16px; padding: 12px 14px; border: 1px solid #ccd5e0; border-radius: 10px; background: #fff; }
+  #q:focus { outline: 2px solid #2b7de0; border-color: #2b7de0; }
+  [hidden] { display: none !important; }
+  /* 목록/차트 전환 */
+  .seg { display: flex; margin-top: 10px; background: #e5e8eb; border-radius: 12px; padding: 4px; }
+  .seg button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; font-weight: 700; color: var(--body); }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  /* 차트 (세로: 위→아래 시간, 칸 = 선석) */
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--body); margin: 0 0 8px; }
+  .lg::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .lg.Working::before { background: #f04452; } .lg.Planned::before { background: #3182f6; } .lg.Departed::before { background: #b0b8c1; } .lg.now::before { background: #f04452; height: 2px; vertical-align: 3px; }
+  #chart { position: relative; background: #fff; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.06); max-height: 72vh; overflow-y: auto; overscroll-behavior: contain; }
+  .ch-head { position: sticky; top: 0; z-index: 5; display: grid; background: #fff; border-bottom: 1px solid #e5e8eb; }
+  .ch-head div { padding: 10px 0; text-align: center; font-size: 13px; font-weight: 800; color: var(--ink); }
+  .ch-body { position: relative; display: grid; }
+  .ch-axis { position: relative; border-right: 1px solid #eef0f3; }
+  .ch-col { position: relative; border-right: 1px solid #f2f4f6; }
+  .ch-col:last-child { border-right: 0; }
+  .ch-line { position: absolute; left: 0; right: 0; border-top: 1px dashed #eef0f3; }
+  .ch-line.day { border-top: 1px solid #d1d6db; }
+  .ch-t { position: absolute; left: 0; width: 100%; text-align: center; font-size: 10px; color: var(--muted); transform: translateY(-50%); background: #fff; line-height: 1.2; }
+  .ch-t.day { font-weight: 800; color: var(--ink); font-size: 11px; }
+  .ch-now { position: absolute; left: 0; right: 0; border-top: 2px solid #f04452; z-index: 1; pointer-events: none; }
+  .ch-nowt { position: absolute; left: 2px; transform: translateY(-50%); font-size: 10px; font-weight: 800; color: #fff; background: #f04452; border-radius: 6px; padding: 1px 5px; z-index: 3; }
+  .vbar { position: absolute; border: 0; padding: 5px 6px; border-radius: 8px; text-align: left; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; overflow: hidden; color: #fff; font: inherit; line-height: 1.25; box-shadow: 0 1px 2px rgba(0,0,0,.12); cursor: pointer; transition: opacity .15s; }
+  .vbar.Working { background: #f04452; } .vbar.Planned { background: #3182f6; } .vbar.Departed { background: #b0b8c1; }
+  .vbar b { display: block; font-size: 11.5px; font-weight: 800; word-break: keep-all; overflow-wrap: anywhere; }
+  .vbar small { display: block; font-size: 10px; opacity: .92; }
+  .vbar { z-index: 2; }
+  .vbar.dim { opacity: .18; }
+  .vbar.hit { outline: 3px solid #191f28; outline-offset: 1px; z-index: 4; }
+  .daybar { display: flex; gap: 6px; margin: 0 0 10px; }
+  .daybar button { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #fff; font-size: 20px; font-weight: 800; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .daybar #d-today { font-size: 14px; padding: 0 12px; }
+  .daybar input { flex: 1; min-width: 0; font-size: 16px; padding: 0 10px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .vbar { border-left: 5px solid var(--oc, transparent) !important; }
+  .vbar .tag { display: inline-block; margin-top: 2px; font-size: 9.5px; font-weight: 800; background: rgba(255,255,255,.28); border-radius: 4px; padding: 0 4px; }
+  /* 상세 정보 표 */
+  .info { background: #fff; border-radius: 14px; padding: 14px; max-height: 70vh; overflow-y: auto; }
+  .info h3 { margin: 0 0 2px; font-size: 18px; }
+  .info dl { display: grid; grid-template-columns: 112px minmax(0,1fr); gap: 7px 10px; margin: 12px 0 0; font-size: 14px; }
+  .info dt { color: var(--muted); font-weight: 600; }
+  .info dd { margin: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+  .info .rm { color: #f04452; }
+  /* 배 상세 (아래에서 올라오는 창) */
+  #sheet { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; justify-content: center; }
+  #sheet[hidden] { display: none; }
+  #sheet .in { width: 100%; max-width: 640px; background: var(--bg); border-radius: 18px 18px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
+  #sheet .close { width: 100%; min-height: 48px; margin-top: 4px; border: 0; border-radius: 12px; background: #fff; font-size: 16px; font-weight: 700; color: var(--ink); }
+  #msg { text-align: center; color: #5b6b7d; font-size: 14px; margin: 14px 0 6px; }
+  .filters { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 10px; }
+  .filters button { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid #ccd5e0; background: #fff; font-size: 14px; }
+  .filters button.on { background: #0f5aa6; color: #fff; border-color: #0f5aa6; }
+  .card { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 6px solid #c9d3df; }
+  .card.Working { background: #fff0f0; border-left-color: #e05656; }
+  .card.Departed { opacity: .6; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .name { font-size: 17px; font-weight: 800; }
+  .berth { font-size: 13px; font-weight: 700; color: #0f5aa6; background: #e6effa; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+  .sub { font-size: 13px; color: #5b6b7d; margin-top: 2px; }
+  .times { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 10px; font-size: 13px; }
+  .times b { display: block; font-size: 11px; color: #7a8899; font-weight: 600; }
+  .nums { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 10px; border-top: 1px solid #edf0f4; padding-top: 8px; text-align: center; }
+  .nums div { font-size: 20px; font-weight: 800; }
+  .nums span { display: block; font-size: 11px; color: #7a8899; font-weight: 600; }
+  .status { font-size: 12px; font-weight: 700; }
+  .Working .status { color: #c93636; } .Planned .status { color: #2b7de0; } .Departed .status { color: #7a8899; }
+  /* 탭 */
+  .tabs { max-width: 640px; margin: 0 auto; padding: 10px 14px 4px; display: flex; gap: 6px; }
+  .tabs button { flex: 1; padding: 10px 0; font-size: .95rem; font-weight: 700; border: 0; border-radius: 10px; background: #fff; color: var(--body); transition: background .15s, color .15s; }
+  .tabs button.on { background: var(--sin); color: #fff; }
+  /* 본선작업 */
+  #wgo { width: 100%; padding: 13px; font-size: 17px; font-weight: 700; border: 0; border-radius: 10px; background: #2b7de0; color: #fff; }
+  #wgo:disabled { opacity: .5; }
+  .wcard { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 6px solid #e05656; }
+  .big { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .pct { font-size: 30px; font-weight: 900; color: #c93636; }
+  .bar { height: 10px; background: #edf0f4; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: #e05656; border-radius: 999px; }
+  .qc { margin-top: 12px; padding-top: 10px; border-top: 1px solid #edf0f4; }
+  .qc .top { font-size: 14px; }
+  .qc .bar { height: 8px; }
+  .qc .sub b { color: #1b2430; }
+</style>
+</head>
+<body>
+<header class="gnb">
+  <div class="container">
+    <a class="brand" href="https://rlatlqktp12345-ctrl.github.io/kaejamom/calc.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      </span>
+      TALLY
+      <span class="brand-sub">부산항 터미널 통합 조회</span>
+    </a>
+    <nav class="gnb-nav" aria-label="섹션 바로가기">
+      <a href="https://rlatlqktp12345-ctrl.github.io/kaejamom/#shinhang">신항</a>
+      <a href="https://rlatlqktp12345-ctrl.github.io/kaejamom/#bukhang">북항</a>
+      <a href="https://rlatlqktp12345-ctrl.github.io/kaejamom/#eobmu">업무</a>
+    </nav>
+  </div>
+</header>
+<div class="tabbar">
+  <nav class="tabs" aria-label="화면 전환">
+    <button id="t-berth" class="on">선석배정</button><button id="t-work">본선작업</button>
+  </nav>
+</div>
+<main id="v-work" hidden>
+  <button id="wgo">새로고침</button>
+  <div id="wmsg" class="sub" style="text-align:center;margin:14px 0 6px">불러오는 중…</div>
+  <div id="wlist"></div>
+</main>
+<main id="v-berth">
+  <div class="search" id="searchCard">
+    <div class="row"><input type="date" id="from"><span>~</span><input type="date" id="to"></div>
+    <div class="quick"><button data-d="1">오늘~내일</button><button data-d="3">3일</button><button data-d="7">1주</button></div>
+    <button id="go">조회</button>
+  </div>
+  <input id="q" type="search" placeholder="배 이름 검색 (예: MSC, ZIM AMBER)" autocomplete="off">
+  <div class="seg" role="tablist" aria-label="보기 방식">
+    <button id="m-list" class="on">목록</button><button id="m-chart">차트</button>
+  </div>
+  <div id="msg">조회를 눌러 주세요</div>
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+  <div id="chartWrap" hidden>
+    <div class="daybar">
+      <button id="d-prev" aria-label="하루 전">‹</button>
+      <input type="date" id="cday">
+      <button id="d-next" aria-label="하루 뒤">›</button>
+      <button id="d-today">오늘</button>
+    </div>
+    <div class="legend"><span class="lg Working">작업중</span><span class="lg Planned">예정</span><span class="lg Departed">출항</span><span class="lg now">지금</span></div>
+    <div id="chart"></div>
+    <div class="sub" style="text-align:center;margin-top:6px">배를 누르면 자세한 정보가 나와요</div>
+  </div>
+</main>
+
+<div id="sheet" hidden><div class="in"></div></div>
+<script>
+// ===== 데이터 받아 오는 곳 =====
+// Supabase에 올린 뒤 아래 따옴표 안에 함수 주소를 넣으세요. (예: 'https://abcd1234.supabase.co/functions/v1/tally')
+// 비워 두면 내 PC 테스트용(node server.js)의 /api/... 를 씁니다.
+const SUPABASE = 'https://mmwrzjimxoqccecwmxop.supabase.co/functions/v1/tally';
+function api(name, qs = '') {
+  if (SUPABASE) return `${SUPABASE}/${name}?${qs}${qs ? '&' : ''}forceFunctionRegion=ap-northeast-2`; // 서울에서 실행
+  return `/api/${name}${qs ? '?' + qs : ''}`;
+}
+
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, '0');
+const toInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const setRange = (days) => { const a = new Date(); $('from').value = toInput(a); $('to').value = toInput(new Date(a.getTime() + days * 86400000)); };
+const short = (s) => s ? s.slice(5) : '-'; // 2026-12-18 06:00 → 12-18 06:00
+const statusKo = { Working: '작업중', Planned: '예정', Departed: '출항' };
+
+let all = [], berthFilter = '전체';
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function card(r) {
+  const c = el('div', 'card ' + r.status);
+  const top = el('div', 'top');
+  top.append(el('div', 'name', r.name), el('span', 'berth', r.berth));
+  c.append(top);
+  const sub = el('div', 'sub');
+  sub.textContent = `${r.operator} · ${r.vslVoy} · ${r.voyIn}/${r.voyOut} · ${r.route}`;
+  const st = el('span', 'status', '  ' + (statusKo[r.status] || r.status));
+  sub.append(st);
+  c.append(sub);
+  const t = el('div', 'times');
+  [['반입마감', r.cct], ['접안(예정)', r.atb], ['출항(예정)', r.atd]].forEach(([k, v]) => { const d = el('div'); d.append(el('b', '', k), document.createTextNode(short(v))); t.append(d); });
+  c.append(t);
+  const n = el('div', 'nums');
+  [['양하', r.dis], ['선적', r.lod], ['SFT', r.sft]].forEach(([k, v]) => { const d = el('div', '', v.toLocaleString()); d.append(el('span', '', k)); n.append(d); });
+  c.append(n);
+  if (r.lineCop) c.append(el('div', 'sub', '줄잡이: ' + r.lineCop));
+  return c;
+}
+
+// ---------- 목록/차트 전환 ----------
+let mode = 'list';
+try { if (localStorage.getItem('berthMode') === 'chart') mode = 'chart'; } catch (e) {}
+function setMode(m) {
+  mode = m;
+  try { localStorage.setItem('berthMode', m); } catch (e) {}
+  $('m-list').classList.toggle('on', m === 'list');
+  $('m-chart').classList.toggle('on', m === 'chart');
+  render();
+}
+
+const toDate = (s) => s ? new Date(s.replace(' ', 'T') + ':00+09:00') : null;
+const hm = (s) => s ? s.slice(11, 16) : '';
+const qText = () => $('q').value.trim().toUpperCase().replace(/\s+/g, ' ');
+const matches = (r, q) => !q || `${r.name} ${r.vslVoy} ${r.operator}`.toUpperCase().includes(q);
+
+// ---------- 차트 (BCT 웹 차트 데이터) ----------
+// 위→아래가 시간, 칸이 선석 (폰 세로 화면에 맞춤)
+let chartData = null, chartLoading = false;
+const statusKoAll = { Working: '작업중', Planned: '예정', Departed: '출항' };
+
+async function loadChart() {
+  if (chartLoading) return;
+  chartLoading = true;
+  const day = $('cday').value.replace(/-/g, '');
+  $('msg').textContent = '차트 불러오는 중…';
+  try {
+    const data = await (await fetch(api('chart', `day=${day}`))).json();
+    if (!data.ok) throw new Error(data.error || '실패');
+    chartData = data;
+    const time = new Date(data.fetchedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    $('msg').textContent = `${data.rows.length}척 · ${time} 기준`;
+    renderChart();
+  } catch (e) {
+    $('msg').textContent = '불러오기 실패: ' + e.message;
+  } finally { chartLoading = false; }
+}
+
+function renderChart() {
+  const box = $('chart'); box.innerHTML = '';
+  if (!chartData) return;
+  const rows = chartData.rows.filter(r => r.etb && r.etd);
+  if (!rows.length) { box.append(el('div', 'sub', '표시할 배가 없어요')); return; }
+
+  const PPH = 14;                                  // 1시간 = 14px
+  const cols = (chartData.berths && chartData.berths.length ? chartData.berths : [...new Set(rows.map(r => r.berthNo))]).slice().sort((a, b) => a - b);
+  // 시간 범위: BCT가 주는 날짜 목록(조회일 전후 일주일) 기준
+  const dayList = (chartData.days || []).map(d => d.slice(0, 10)).filter(Boolean);
+  const t0 = dayList.length ? toDate(dayList[0] + ' 00:00') : new Date(Math.min(...rows.map(r => toDate(r.etb))));
+  const t1 = dayList.length ? new Date(toDate(dayList[dayList.length - 1] + ' 00:00').getTime() + 86400000) : new Date(Math.max(...rows.map(r => toDate(r.etd))));
+  const hours = Math.ceil((t1 - t0) / 3600000);
+  const y = (d) => Math.max(0, Math.min(hours * PPH, (d - t0) / 3600000 * PPH));
+  const tpl = `48px repeat(${cols.length}, minmax(0,1fr))`;
+
+  const head = el('div', 'ch-head'); head.style.gridTemplateColumns = tpl;
+  head.append(el('div', '', ''));
+  cols.forEach(c => head.append(el('div', '', c + '선석')));
+  box.append(head);
+
+  const body = el('div', 'ch-body'); body.style.gridTemplateColumns = tpl; body.style.height = hours * PPH + 'px';
+  const axis = el('div', 'ch-axis'); body.append(axis);
+  const week = ['일', '월', '화', '수', '목', '금', '토'];
+  for (let h = 0; h <= hours; h += 6) {
+    const d = new Date(t0.getTime() + h * 3600000);
+    const isDay = d.getHours() === 0;
+    const line = el('div', 'ch-line' + (isDay ? ' day' : '')); line.style.top = h * PPH + 'px'; line.style.left = '48px'; line.style.right = '0';
+    body.append(line);
+    const t = el('div', 'ch-t' + (isDay ? ' day' : ''), isDay ? `${d.getMonth() + 1}/${d.getDate()}(${week[d.getDay()]})` : pad(d.getHours()) + '시');
+    t.style.top = h * PPH + 'px'; axis.append(t);
+  }
+
+  const q = qText(); let firstHit = null;
+  cols.forEach((c, ci) => {
+    const col = el('div', 'ch-col'); col.style.gridColumn = ci + 2; col.style.gridRow = 1; body.append(col);
+    // 같은 선석에서 시간이 겹치면 칸을 나눠서 표시
+    const list = rows.filter(r => r.berthNo === c).sort((a, b) => toDate(a.etb) - toDate(b.etb));
+    const lanes = [];
+    list.forEach(r => { const st = toDate(r.etb); let i = lanes.findIndex(e => e <= st); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = toDate(r.etd); r._lane = i; });
+    const n = Math.max(1, lanes.length);
+    list.forEach(r => {
+      const top = y(toDate(r.etb)), h = Math.max(y(toDate(r.etd)) - top, 30);
+      const b = el('button', 'vbar ' + r.status);
+      if (r.operColor) b.style.setProperty('--oc', r.operColor);
+      b.style.top = top + 'px'; b.style.height = h + 'px';
+      b.style.left = `calc(${r._lane * 100 / n}% + 3px)`; b.style.width = `calc(${100 / n}% - 6px)`;
+      const lab = el('span', 'lab');
+      lab.append(el('b', '', r.name));
+      const tags = [r.side && r.qc ? `${r.side} ${r.qc}` : (r.qc || ''), r.pilot].filter(Boolean);
+      if (tags.length && h >= 40) { const tg = el('small'); tags.forEach(x => tg.append(el('span', 'tag', x), document.createTextNode(' '))); lab.append(tg); }
+      if (h >= 58) { const d1 = r.etb.slice(8, 10), d2 = r.etd.slice(8, 10); lab.append(el('small', '', d1 === d2 ? `${hm(r.etb)}~${hm(r.etd)}` : `${+d1}일 ${hm(r.etb)}~${+d2}일 ${hm(r.etd)}`)); }
+      if (h >= 74) lab.append(el('small', '', `${r.dis}/${r.lod}/${r.sft}`));
+      if (h >= 90 && r.remark) lab.append(el('small', '', r.remark));
+      b.append(lab);
+      b.setAttribute('aria-label', `${r.name} ${c}선석 접안 ${r.etb} 출항 ${r.etd}`);
+      b.onclick = () => openInfo(r);
+      if (q) { if (matches(r, q)) { b.classList.add('hit'); if (firstHit === null || top < firstHit) firstHit = top; } else b.classList.add('dim'); }
+      col.append(b);
+    });
+  });
+
+  // 지금 시각 선
+  const now = new Date();
+  if (now >= t0 && now <= t1) {
+    const nl = el('div', 'ch-now'); nl.style.top = y(now) + 'px'; nl.style.left = '48px'; body.append(nl);
+    const nt = el('div', 'ch-nowt', '지금'); nt.style.top = y(now) + 'px'; body.append(nt);
+  }
+  box.append(body);
+
+  // 검색한 배가 있으면 그 위치로, 없으면 지금 작업 중인 배 이름이 보이게
+  let target = 0;
+  if (firstHit !== null) target = firstHit - 20;
+  else if (now >= t0 && now <= t1) {
+    const cur = rows.filter(r => toDate(r.etb) <= now && toDate(r.etd) >= now).map(r => y(toDate(r.etb)));
+    target = cur.length ? Math.min(...cur) - 20 : y(now) - 60;
+  }
+  box.scrollTop = Math.max(0, target);
+}
+
+// 배를 누르면 나오는 상세 정보 (BCT 웹 차트 팝업과 같은 항목)
+function openInfo(r) {
+  const s = $('sheet'), inner = s.querySelector('.in');
+  inner.innerHTML = '';
+  const box = el('div', 'info');
+  box.append(el('h3', '', r.name));
+  box.append(el('div', 'sub', `${r.vslVoy} · ${r.berthNo}선석 · ${statusKoAll[r.status] || r.status}`));
+  const dl = el('dl');
+  const rows = [
+    ['운항선사', r.operator], ['노선명', r.route], ['선사항차(입/출)', `${r.voyIn} / ${r.voyOut}`],
+    ['CCT(반입마감)', r.cct], ['ETB(접안)', r.etb], ['ETD(출항)', r.etd],
+    ['작업시작', r.workStart], ['작업완료', r.workEnd],
+    ['양하/적하/SFT', `${r.dis.toLocaleString()} / ${r.lod.toLocaleString()} / ${r.sft.toLocaleString()}`],
+    ['QC 대수', r.qc], ['접안 방향', r.side], ['도선/자력', r.pilot],
+    ['비트 H(B)S', r.bitt], ['LOA(m)', r.loa ? r.loa.toFixed(2) : ''],
+    ['줄잡이업체', r.lineCop], ['REMARK', r.remark],
+  ];
+  rows.filter(([, v]) => v).forEach(([k, v]) => { dl.append(el('dt', '', k)); dl.append(el('dd', k === 'REMARK' ? 'rm' : '', v)); });
+  box.append(dl);
+  inner.append(box);
+  const c = el('button', 'close', '닫기'); c.onclick = () => s.hidden = true; inner.append(c);
+  s.hidden = false;
+}
+
+function openSheet(r) {
+  const s = $('sheet'), inner = s.querySelector('.in');
+  inner.innerHTML = '';
+  inner.append(card(r));
+  const c = el('button', 'close', '닫기'); c.onclick = () => s.hidden = true; inner.append(c);
+  s.hidden = false;
+}
+
+function render() {
+  const chart = mode === 'chart';
+  $('chartWrap').hidden = !chart;
+  $('list').hidden = chart;
+  $('filters').hidden = chart;
+  $('searchCard').hidden = chart;          // 차트는 날짜 하나로 조회 (BCT 차트와 같음)
+  if (chart) { if (chartData) renderChart(); else loadChart(); return; }
+  if (!listLoaded) { load(); return; }
+  const berths = ['전체', ...[...new Set(all.map(r => r.berth))].sort()];
+  const f = $('filters'); f.innerHTML = '';
+  berths.forEach(b => { const btn = el('button', b === berthFilter ? 'on' : '', b); btn.onclick = () => { berthFilter = b; render(); }; f.append(btn); });
+  const q = $('q').value.trim().toUpperCase().replace(/\s+/g, ' ');
+  const rows = all.filter(r =>
+    (berthFilter === '전체' || r.berth === berthFilter) &&
+    (!q || `${r.name} ${r.vslVoy} ${r.operator}`.toUpperCase().includes(q))
+  );
+  const list = $('list'); list.innerHTML = '';
+  if (!rows.length && all.length) list.append(el('div', 'sub', q ? `'${$('q').value.trim()}'에 맞는 배가 없어요` : '해당하는 배가 없어요'));
+  rows.forEach(r => list.append(card(r)));
+}
+
+let listLoaded = false;
+async function load() {
+  listLoaded = true;
+  const from = $('from').value.replace(/-/g, ''), to = $('to').value.replace(/-/g, '');
+  $('go').disabled = true; $('msg').textContent = '불러오는 중…';
+  try {
+    const res = await fetch(api('berth', `from=${from}&to=${to}`));
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '실패');
+    all = data.rows; berthFilter = '전체';
+    const time = new Date(data.fetchedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    $('msg').textContent = `${all.length}척 · ${time} 기준`;
+    render();
+  } catch (e) {
+    $('msg').textContent = '불러오기 실패: ' + e.message;
+  } finally { $('go').disabled = false; }
+}
+
+// ---------- 본선작업 ----------
+const pctOf = (done, total) => total ? Math.round(done / total * 100) : 0;
+function bar(p) { const b = el('div', 'bar'); const i = el('i'); i.style.width = p + '%'; b.append(i); return b; }
+
+function workCard(v) {
+  const c = el('div', 'wcard');
+  const top = el('div', 'top');
+  top.append(el('div', 'name', v.label.replace(/\(.*\)/, '')), el('span', 'berth', v.berth));
+  c.append(top);
+  c.append(el('div', 'sub', `${v.vslVoy} · 항차 ${v.inout}`));
+  const t = el('div', 'times');
+  [['접안', v.actBerth || v.estBerth], ['작업시작', v.workStart], ['출항예정', v.actDep || v.estDep]]
+    .forEach(([k, val]) => { const d = el('div'); d.append(el('b', '', k), document.createTextNode(short(val))); t.append(d); });
+  c.append(t);
+
+  const T = v.totals, done = T.doneDis + T.doneLod, p = pctOf(done, T.total);
+  const big = el('div', 'big');
+  big.append(el('div', 'pct', p + '%'), el('div', 'sub', `완료 ${done.toLocaleString()} / 전체 ${T.total.toLocaleString()}`));
+  c.append(big, bar(p));
+  const n = el('div', 'nums');
+  [['잔여 양하', T.leftDis], ['잔여 적하', T.leftLod], ['잔여 합계', T.leftDis + T.leftLod]]
+    .forEach(([k, val]) => { const d = el('div', '', val.toLocaleString()); d.append(el('span', '', k)); n.append(d); });
+  c.append(n);
+  if (v.workVan) c.append(el('div', 'sub', v.workVan));
+
+  v.qcs.forEach(q => {
+    const box = el('div', 'qc');
+    const qd = q.doneDis + q.doneLod, qp = pctOf(qd, q.total);
+    const qt = el('div', 'top');
+    qt.append(el('b', '', q.qc), el('span', 'sub', `${qp}% · 남은 ${(q.leftDis + q.leftLod).toLocaleString()}개`));
+    box.append(qt, bar(qp));
+    const s = el('div', 'sub');
+    s.textContent = `양하 ${q.doneDis}/${q.totalDis} · 적하 ${q.doneLod}/${q.totalLod}`;
+    box.append(s);
+    c.append(box);
+  });
+  return c;
+}
+
+async function loadWork() {
+  $('wgo').disabled = true; $('wmsg').textContent = '불러오는 중…';
+  try {
+    const data = await (await fetch(api('work'))).json();
+    if (!data.ok) throw new Error(data.error || '실패');
+    const list = $('wlist'); list.innerHTML = '';
+    data.vessels.forEach(v => list.append(workCard(v)));
+    const time = new Date(data.fetchedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    $('wmsg').textContent = data.vessels.length ? `작업 중 ${data.vessels.length}척 · ${time} 기준` : `지금 작업 중인 배가 없어요 · ${time} 기준`;
+  } catch (e) {
+    $('wmsg').textContent = '불러오기 실패: ' + e.message;
+  } finally { $('wgo').disabled = false; }
+}
+
+// ---------- 탭 전환 + 화면별 주소 ----------
+// 주소 끝(#)으로 화면이 정해져요:
+//   index.html#list  → 선석배정 목록
+//   index.html#chart → 선석배정 차트
+//   index.html#work  → 본선작업
+let workLoaded = false;
+function show(tab) {
+  $('t-berth').classList.toggle('on', tab === 'berth');
+  $('t-work').classList.toggle('on', tab === 'work');
+  $('v-berth').hidden = tab !== 'berth';
+  $('v-work').hidden = tab !== 'work';
+  if (tab === 'work' && !workLoaded) { workLoaded = true; loadWork(); }
+}
+function setHash(h) { try { if (location.hash !== '#' + h) history.replaceState(null, '', '#' + h); } catch (e) { /* 미리보기 창 등 주소를 못 바꾸는 곳에서는 그냥 넘어감 */ } }
+function route() {
+  const h = location.hash.slice(1);
+  if (h === 'work') { show('work'); return; }
+  if (h === 'list' || h === 'chart') mode = h;
+  $('m-list').classList.toggle('on', mode === 'list');
+  $('m-chart').classList.toggle('on', mode === 'chart');
+  show('berth');
+  render();
+  setHash(mode);
+}
+$('t-berth').onclick = () => { setHash(mode); route(); };
+$('t-work').onclick = () => { setHash('work'); route(); };
+$('wgo').onclick = loadWork;
+
+document.querySelectorAll('.quick button').forEach(b => b.onclick = () => { setRange(+b.dataset.d); load(); });
+$('go').onclick = load;
+$('q').addEventListener('input', render); // 글자 칠 때마다 바로 걸러짐
+$('m-list').onclick = () => { setMode('list'); setHash('list'); };
+$('m-chart').onclick = () => { setMode('chart'); setHash('chart'); };
+$('sheet').onclick = (e) => { if (e.target.id === 'sheet') $('sheet').hidden = true; };
+window.addEventListener('hashchange', route);
+const shiftDay = (n) => { const d = new Date($('cday').value + 'T00:00:00'); d.setDate(d.getDate() + n); $('cday').value = toInput(d); chartData = null; loadChart(); };
+$('d-prev').onclick = () => shiftDay(-1);
+$('d-next').onclick = () => shiftDay(1);
+$('d-today').onclick = () => { $('cday').value = toInput(new Date()); chartData = null; loadChart(); };
+$('cday').onchange = () => { chartData = null; loadChart(); };
+$('cday').value = toInput(new Date());
+setRange(7);
+route();
+</script>
+</body>
+</html>
