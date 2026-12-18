@@ -32,6 +32,9 @@
   .search { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   .row { display: flex; gap: 8px; align-items: center; }
   input[type=date] { flex: 1; min-width: 0; font-size: 16px; padding: 10px; border: 1px solid #ccd5e0; border-radius: 10px; background: #fff; }
+  /* 날짜 칸: '12/18 (금)'처럼 짧게 보여주고, 누르면 진짜 달력이 뜨게 (투명 입력칸을 위에 덮음) */
+  .dbox { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 46px; border: 1px solid #ccd5e0; border-radius: 10px; background: #fff; font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .dbox input[type=date] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; cursor: pointer; }
   .quick { display: flex; gap: 6px; margin-top: 10px; }
   .quick button { flex: 1; padding: 8px 0; font-size: 14px; border: 1px solid #ccd5e0; background: #fff; border-radius: 8px; color: #33465c; }
   #go { width: 100%; margin-top: 10px; padding: 13px; font-size: 17px; font-weight: 700; border: 0; border-radius: 10px; background: #2b7de0; color: #fff; }
@@ -164,7 +167,7 @@
 </main>
 <main id="v-berth">
   <div class="search" id="searchCard">
-    <div class="row"><input type="date" id="from"><span>~</span><input type="date" id="to"></div>
+    <div class="row"><label class="dbox"><span id="fromTxt"></span><input type="date" id="from" aria-label="시작 날짜"></label><span>~</span><label class="dbox"><span id="toTxt"></span><input type="date" id="to" aria-label="끝 날짜"></label></div>
     <div class="quick"><button data-d="1">오늘~내일</button><button data-d="3">3일</button><button data-d="7">1주</button></div>
     <button id="go">조회</button>
   </div>
@@ -202,7 +205,10 @@ function api(name, qs = '') {
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, '0');
 const toInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const setRange = (days) => { const a = new Date(); $('from').value = toInput(a); $('to').value = toInput(new Date(a.getTime() + days * 86400000)); };
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+const shortDate = (v) => { if (!v) return '날짜 선택'; const d = new Date(v + 'T00:00:00'); return `${d.getMonth() + 1}/${d.getDate()} (${WEEK[d.getDay()]})`; };
+const showDates = () => { $('fromTxt').textContent = shortDate($('from').value); $('toTxt').textContent = shortDate($('to').value); };
+const setRange = (days) => { const a = new Date(); $('from').value = toInput(a); $('to').value = toInput(new Date(a.getTime() + days * 86400000)); showDates(); };
 const short = (s) => s ? s.slice(5) : '-'; // 2026-12-18 06:00 → 12-18 06:00
 const statusKo = { Working: '작업중', Planned: '예정', Departed: '출항' };
 
@@ -565,6 +571,8 @@ $('wgo').onclick = loadWork;
 
 document.querySelectorAll('.quick button').forEach(b => b.onclick = () => { setRange(+b.dataset.d); load(); });
 $('go').onclick = load;
+$('from').addEventListener('change', showDates);
+$('to').addEventListener('change', showDates);
 $('q').addEventListener('input', render); // 글자 칠 때마다 바로 걸러짐
 $('m-list').onclick = () => { setMode('list'); setHash('list'); };
 $('m-chart').onclick = () => { setMode('chart'); setHash('chart'); };
