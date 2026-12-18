@@ -461,9 +461,9 @@ function workCard(v) {
   c.id = 'w-' + (v.berth.match(/^\d+/) || [''])[0];   // 예: w-2 (2선석)
   const top = el('div', 'top');
   const code = v.label.replace(/\(.*\)/, '');            // 예: MFEE005
-  top.append(el('div', 'name', v.name || code), el('span', 'berth', v.berth));
+  top.append(el('div', 'name', v.name ? `${code} - ${v.name}` : code), el('span', 'berth', v.berth));
   c.append(top);
-  c.append(el('div', 'sub', `${v.name ? code + ' · ' : ''}${v.vslVoy} · 항차 ${v.inout}`));
+  c.append(el('div', 'sub', `${v.vslVoy} · 항차 ${v.inout}`));
   const t = el('div', 'times');
   [['접안', v.actBerth || v.estBerth], ['작업시작', v.workStart], ['출항예정', v.actDep || v.estDep]]
     .forEach(([k, val]) => { const d = el('div'); d.append(el('b', '', k), document.createTextNode(short(val))); t.append(d); });
@@ -514,7 +514,8 @@ async function loadWork() {
     const jump = $('wjump'); jump.innerHTML = '';
     vs.forEach(v => {
       const n = bNo(v), btn = el('button', '', n + '선석');
-      btn.append(el('small', '', v.name || v.label.replace(/\(.*\)/, '')));
+      const code = v.label.replace(/\(.*\)/, '');
+      btn.append(el('small', '', v.name ? `${code} - ${v.name}` : code));
       btn.onclick = () => {
         const card = $('w-' + n); if (!card) return;
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
