@@ -119,6 +119,8 @@
   .wjump button small { display: block; font-size: 11px; font-weight: 600; color: var(--body); overflow-wrap: anywhere; }
   .wjump button:active { background: #e8f3ff; }
   .wcard { scroll-margin-top: 70px; }
+  .wcard .vname { font-size: 15px; font-weight: 700; color: var(--body); margin-top: 2px; overflow-wrap: anywhere; }
+  .wcard .top { align-items: flex-start; }
   .wcard.flash { animation: wflash 1s ease 2; }
   @keyframes wflash { 50% { box-shadow: 0 0 0 3px #3182f6; } }
   .wcard { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 6px solid #e05656; }
@@ -461,7 +463,9 @@ function workCard(v) {
   c.id = 'w-' + (v.berth.match(/^\d+/) || [''])[0];   // 예: w-2 (2선석)
   const top = el('div', 'top');
   const code = v.label.replace(/\(.*\)/, '');            // 예: MFEE005
-  top.append(el('div', 'name', v.name ? `${code} - ${v.name}` : code), el('span', 'berth', v.berth));
+  const nm = el('div', 'name', code);
+  if (v.name) nm.append(el('div', 'vname', `(${v.name})`));   // 배 이름은 다음 줄에 (괄호)
+  top.append(nm, el('span', 'berth', v.berth));
   c.append(top);
   c.append(el('div', 'sub', `${v.vslVoy} · 항차 ${v.inout}`));
   const t = el('div', 'times');
@@ -515,7 +519,8 @@ async function loadWork() {
     vs.forEach(v => {
       const n = bNo(v), btn = el('button', '', n + '선석');
       const code = v.label.replace(/\(.*\)/, '');
-      btn.append(el('small', '', v.name ? `${code} - ${v.name}` : code));
+      btn.append(el('small', '', code));
+      if (v.name) btn.append(el('small', '', `(${v.name})`));
       btn.onclick = () => {
         const card = $('w-' + n); if (!card) return;
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
