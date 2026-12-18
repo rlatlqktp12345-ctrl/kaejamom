@@ -66,9 +66,6 @@
   .vbar small { display: block; font-size: 10px; opacity: .92; }
   .vbar { z-index: 2; }
   .vbar.dim { opacity: .18; }
-  .vbar.half { padding: 4px 3px 4px 4px; }
-  .vbar.half b { font-size: 10.5px; overflow-wrap: anywhere; }
-  .vbar.half small, .vbar.half .tag { font-size: 9px; overflow-wrap: anywhere; }
   .vbar.hit { outline: 3px solid #191f28; outline-offset: 1px; z-index: 4; }
   .daybar { display: flex; gap: 6px; margin: 0 0 10px; }
   .daybar button { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #fff; font-size: 20px; font-weight: 800; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
@@ -305,31 +302,15 @@ function renderChart() {
     const col = el('div', 'ch-col'); col.style.gridColumn = ci + 2; col.style.gridRow = 1; body.append(col);
     // 같은 선석에서 시간이 겹치면 칸을 나눠서 표시
     const list = rows.filter(r => r.berthNo === c).sort((a, b) => toDate(a.etb) - toDate(b.etb));
-    // 시간이 겹치는 배끼리만 묶어서(그룹) 그 그룹 안에서만 칸을 나눔
-    // → 안 겹치는 배는 선석 칸 전체 너비를 씀
-    let group = [], groupEnd = 0;
-    const closeGroup = () => {
-      const lanes = [];
-      // 같은 시간대에 같이 있는 배는 비트(선석 안 위치)가 앞인 배를 왼쪽에
-      group.sort((a, b) => toDate(a.etb) - toDate(b.etb) || (parseInt(a.bitt) || 0) - (parseInt(b.bitt) || 0));
-      group.forEach(r => { const st = toDate(r.etb); let i = lanes.findIndex(e => e <= st); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = toDate(r.etd); r._lane = i; });
-      group.forEach(r => r._n = Math.max(1, lanes.length));
-      group = [];
-    };
-    list.forEach(r => {
-      const st = toDate(r.etb), en = toDate(r.etd);
-      if (group.length && st >= groupEnd) closeGroup();
-      if (!group.length) groupEnd = en; else groupEnd = new Date(Math.max(groupEnd, en));
-      group.push(r);
-    });
-    closeGroup();
+    const lanes = [];
+    list.forEach(r => { const st = toDate(r.etb); let i = lanes.findIndex(e => e <= st); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = toDate(r.etd); r._lane = i; });
+    const n = Math.max(1, lanes.length);
     list.forEach(r => {
       const top = y(toDate(r.etb)), h = Math.max(y(toDate(r.etd)) - top, 30);
       const b = el('button', 'vbar ' + r.status);
       if (r.operColor) b.style.setProperty('--oc', r.operColor);
       b.style.top = top + 'px'; b.style.height = h + 'px';
-      const n = r._n; b.style.left = `calc(${r._lane * 100 / n}% + 3px)`; b.style.width = `calc(${100 / n}% - 6px)`;
-      if (n > 1) b.classList.add('half');   // 좁은 막대는 글자를 작게
+      b.style.left = `calc(${r._lane * 100 / n}% + 3px)`; b.style.width = `calc(${100 / n}% - 6px)`;
       const lab = el('span', 'lab');
       lab.append(el('b', '', r.name));
       const tags = [r.side && r.qc ? `${sideKo(r.side)} ${r.qc}` : (r.qc || sideKo(r.side) || ''), r.pilot].filter(Boolean);
