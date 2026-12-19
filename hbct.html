@@ -177,8 +177,14 @@
     </nav>
   </div>
 </header>
-<div class="tabbar"><nav class="tabs"><button class="on">선석현황</button></nav></div>
-<main>
+<div class="tabbar"><nav class="tabs"><button id="t-berth" class="on">선석현황</button><button id="t-work">본선작업</button></nav></div>
+<main id="v-work" hidden>
+  <button id="wgo">새로고침</button>
+  <div id="wmsg" class="sub" style="text-align:center;margin:14px 0 6px">불러오는 중…</div>
+  <div id="wjump" class="wjump"></div>
+  <div id="wlist"></div>
+</main>
+<main id="v-berth">
   <div class="pv" style="background:#e8f3ff;color:#1b64da">HBCT (허치슨부산 감만) 선석배정</div>
   <div class="daybar">
     <button id="d-prev" aria-label="하루 전">‹</button>
@@ -326,7 +332,7 @@ function renderList(){
 function show(){
   $('chartWrap').hidden=mode!=='chart';$('list').hidden=mode!=='list';
   $('m-chart').classList.toggle('on',mode==='chart');$('m-list').classList.toggle('on',mode==='list');
-  try{history.replaceState(null,'','#'+mode);}catch(e){}
+  if(tab==='berth')try{history.replaceState(null,'','#'+mode);}catch(e){}
   if(!ROWS.length)return;
   mode==='chart'?render():renderList();
 }
@@ -358,5 +364,63 @@ setDay(new Date());
 $('day').addEventListener('click',()=>{try{$('day').showPicker();}catch(_){}});
 $('q').oninput=()=>mode==='chart'?render():renderList();
 mode=location.hash==='#chart'?'chart':'list';
-show();load();
+
+// ===== 본선작업 (HBCT 본선작업현황: 배마다 진척률 + G/C별 양하/적하) =====
+let tab='berth', workLoaded=false;
+function setTab(t){
+  tab=t;$('v-berth').hidden=t!=='berth';$('v-work').hidden=t!=='work';
+  $('t-berth').classList.toggle('on',t==='berth');$('t-work').classList.toggle('on',t==='work');
+  if(t==='work'){try{history.replaceState(null,'','#work');}catch(e){} if(!workLoaded){workLoaded=true;loadWork();}}
+  else show();
+}
+$('t-berth').onclick=()=>setTab('berth');
+$('t-work').onclick=()=>setTab('work');
+$('wgo').onclick=()=>loadWork();
+const pctOf=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const bar=p=>{const b=el('div','bar'),i=el('i');i.style.width=p+'%';b.append(i);return b;};
+const sd=s=>s?s.slice(5).replace('/','/'):'-';
+const berthKo=b=>{const m=b.match(/^(\d+)\s*([AB]?)$/);if(!m)return b;return m[1]==='4'?('감만1'+(m[2]?' '+m[2]:'')):(m[1]+(m[2]?' '+m[2]:'')+'선석');};
+function workCard(v,i){
+  const c=el('div','wcard');c.id='w-'+i;
+  const top=el('div','top');const nm=el('div','name',v.code);
+  if(v.name)nm.append(el('div','vname',`(${v.name})`));
+  top.append(nm,el('span','berth',berthKo(v.berth)));c.append(top);
+  const t=el('div','times');
+  [['작업시작',v.start],['출항예정',v.etd],['종료(예상)',v.end]].forEach(([k,val])=>{const d=el('div');d.append(el('b','',k),document.createTextNode(sd(val)));t.append(d);});
+  c.append(t);
+  const T=v.totals,total=T.totalDis+T.totalLod,done=T.doneDis+T.doneLod,p=v.pct||pctOf(done,total);  // HBCT가 주는 진척률 그대로
+  const big=el('div','big');big.append(el('div','pct',p+'%'),el('div','sub',`완료 ${done.toLocaleString()} / 전체 ${total.toLocaleString()}`));
+  c.append(big,bar(p));
+  const n=el('div','nums');
+  [['잔여 양하',T.leftDis],['잔여 적하',T.leftLod],['잔여 합계',T.leftDis+T.leftLod]].forEach(([k,val])=>{const d=el('div','',val.toLocaleString());d.append(el('span','',k));n.append(d);});
+  c.append(n);
+  v.qcs.forEach(q=>{
+    const box=el('div','qc'),qt=q.totalDis+q.totalLod,qd=q.doneDis+q.doneLod,qp=pctOf(qd,qt);
+    const h=el('div','top');h.append(el('b','',q.qc),el('span','sub',`${qp}% · 남은 ${(q.leftDis+q.leftLod).toLocaleString()}개`));
+    box.append(h,bar(qp));
+    box.append(el('div','sub',`양하 ${q.doneDis}/${q.totalDis} (잔여 ${q.leftDis}) · 적하 ${q.doneLod}/${q.totalLod} (잔여 ${q.leftLod})`));
+    c.append(box);
+  });
+  return c;
+}
+async function loadWork(){
+  $('wgo').disabled=true;$('wmsg').textContent='불러오는 중…';
+  try{
+    const [data,names]=await Promise.all([
+      fetch(api('hbctwork')).then(r=>r.json()),
+      ROWS.length?Promise.resolve({ok:true,rows:ROWS}):fetch(api('hbct')).then(r=>r.json()).catch(()=>null)]);
+    if(!data.ok)throw new Error(data.error||'실패');
+    const nameOf={};if(names&&names.ok)names.rows.forEach(r=>{nameOf[r.code]=r.name;});
+    const vs=data.vessels.map(v=>({...v,name:nameOf[v.code]||''})).sort((a,b)=>(a.berth>b.berth?1:-1));
+    const list=$('wlist');list.innerHTML='';vs.forEach((v,i)=>list.append(workCard(v,i)));
+    const jump=$('wjump');jump.innerHTML='';
+    vs.forEach((v,i)=>{const b=el('button','',berthKo(v.berth));b.append(el('small','',v.code));if(v.name)b.append(el('small','',`(${v.name})`));
+      b.onclick=()=>{const card=$('w-'+i);card.scrollIntoView({behavior:'smooth',block:'start'});card.classList.remove('flash');void card.offsetWidth;card.classList.add('flash');};jump.append(b);});
+    const tm=new Date(data.fetchedAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+    $('wmsg').textContent=vs.length?`작업 중 ${vs.length}척 · ${tm} 기준`:`지금 작업 중인 배가 없어요 · ${tm} 기준`;
+  }catch(e){$('wmsg').textContent='불러오기 실패: '+e.message;}
+  finally{$('wgo').disabled=false;}
+}
+load();
+setTab(location.hash==='#work'?'work':'berth');
 </script></body></html>
