@@ -354,6 +354,8 @@ $('d-prev').onclick=()=>{const d=curDay();d.setDate(d.getDate()-1);setDay(d);loa
 $('d-next').onclick=()=>{const d=curDay();d.setDate(d.getDate()+1);setDay(d);load();};
 $('d-today').onclick=()=>{setDay(new Date());load();};
 setDay(new Date());
+// 날짜 칸 어디를 눌러도 달력이 뜨게 (PC 크롬·일부 폰은 투명 칸만으로는 안 뜸)
+$('day').addEventListener('click',()=>{try{$('day').showPicker();}catch(_){}});
 $('q').oninput=()=>mode==='chart'?render():renderList();
 mode=location.hash==='#chart'?'chart':'list';
 show();load();
