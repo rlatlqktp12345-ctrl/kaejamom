@@ -190,7 +190,7 @@
     <button id="d-prev" aria-label="하루 전">‹</button>
     <label class="dbox"><span id="dayTxt"></span><input type="date" id="day" aria-label="시작 날짜"></label>
     <button id="d-next" aria-label="하루 뒤">›</button>
-    <button id="d-today">오늘</button>
+    <button id="d-today">최근</button>
   </div>
   <button id="go" style="margin-top:0">새로고침</button>
   <input id="q" type="search" placeholder="배 이름 검색 (예: SKY, KMTC)" autocomplete="off">
@@ -351,15 +351,16 @@ async function load(){
 $('m-chart').onclick=()=>{mode='chart';show();};
 $('m-list').onclick=()=>{mode='list';show();};
 $('go').onclick=load;
-// 날짜: 고른 날부터 HBCT 일정 (HBCT 사이트의 '시작일자'와 같음)
+// 날짜: 고른 날부터 HBCT 일정 (HBCT 사이트의 '시작일자'와 같음). 기본은 3일 전부터 — 지금 붙어있는 배도 보이게
+const recentFrom=()=>{const d=new Date();d.setDate(d.getDate()-3);return d;};
 const ymdStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 function setDay(d){$('day').value=ymdStr(d);const w='일월화수목금토'[d.getDay()];$('dayTxt').textContent=`${d.getMonth()+1}/${d.getDate()} (${w})부터`;}
 const curDay=()=>{const [y,m,dd]=$('day').value.split('-').map(Number);return new Date(y,m-1,dd);};
 $('day').onchange=()=>{if($('day').value){setDay(curDay());load();}};
 $('d-prev').onclick=()=>{const d=curDay();d.setDate(d.getDate()-1);setDay(d);load();};
 $('d-next').onclick=()=>{const d=curDay();d.setDate(d.getDate()+1);setDay(d);load();};
-$('d-today').onclick=()=>{setDay(new Date());load();};
-setDay(new Date());
+$('d-today').onclick=()=>{setDay(recentFrom());load();};
+setDay(recentFrom());
 // 날짜 칸 어디를 눌러도 달력이 뜨게 (PC 크롬·일부 폰은 투명 칸만으로는 안 뜸)
 $('day').addEventListener('click',()=>{try{$('day').showPicker();}catch(_){}});
 $('q').oninput=()=>mode==='chart'?render():renderList();
