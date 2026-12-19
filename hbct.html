@@ -159,6 +159,7 @@
 .g-ab { position:absolute; right:3px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:space-around; font-size:9px; font-weight:700; color:var(--muted); }
 .g-mid { position:absolute; left:0; right:0; top:50%; border-top:1px dashed #e5e8eb; }
 .g-row:nth-child(even) .g-track { background:#fafbfc; }
+.daybar .dbox { min-height:44px; font-size:15px; }
 </style></head><body>
 <header class="gnb">
   <div class="container">
@@ -179,7 +180,13 @@
 <div class="tabbar"><nav class="tabs"><button class="on">선석현황</button></nav></div>
 <main>
   <div class="pv" style="background:#e8f3ff;color:#1b64da">HBCT (허치슨부산 감만) 선석배정</div>
-  <button id="go">새로고침</button>
+  <div class="daybar">
+    <button id="d-prev" aria-label="하루 전">‹</button>
+    <label class="dbox"><span id="dayTxt"></span><input type="date" id="day" aria-label="시작 날짜"></label>
+    <button id="d-next" aria-label="하루 뒤">›</button>
+    <button id="d-today">오늘</button>
+  </div>
+  <button id="go" style="margin-top:0">새로고침</button>
   <input id="q" type="search" placeholder="배 이름 검색 (예: SKY, KMTC)" autocomplete="off">
   <div class="seg" role="tablist" aria-label="보기 방식"><button id="m-chart">차트</button><button id="m-list" class="on">표</button></div>
   <div id="msg"></div>
@@ -191,7 +198,7 @@
 <div id="sheet" hidden><div class="in"></div></div>
 <script>
 const SUPABASE = 'https://mmwrzjimxoqccecwmxop.supabase.co/functions/v1/tally';
-const api = (name) => `${SUPABASE}/${name}?forceFunctionRegion=ap-northeast-2`;
+const api = (name, qs='') => `${SUPABASE}/${name}?forceFunctionRegion=ap-northeast-2${qs?'&'+qs:''}`;
 let ROWS = [], NOW = new Date(), FETCHED = null, mode = 'list';
 const $ = id => document.getElementById(id);
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
@@ -326,7 +333,7 @@ function show(){
 async function load(){
   $('go').disabled=true;$('msg').textContent='불러오는 중…';
   try{
-    const d=await (await fetch(api('hbct'))).json();
+    const d=await (await fetch(api('hbct','day='+$('day').value.replace(/-/g,'')))).json();
     if(!d.ok)throw new Error(d.error||'실패');
     ROWS=d.rows;prep();
     const tm=new Date(d.fetchedAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
@@ -338,6 +345,15 @@ async function load(){
 $('m-chart').onclick=()=>{mode='chart';show();};
 $('m-list').onclick=()=>{mode='list';show();};
 $('go').onclick=load;
+// 날짜: 고른 날부터 HBCT 일정 (HBCT 사이트의 '시작일자'와 같음)
+const ymdStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function setDay(d){$('day').value=ymdStr(d);const w='일월화수목금토'[d.getDay()];$('dayTxt').textContent=`${d.getMonth()+1}/${d.getDate()} (${w})부터`;}
+const curDay=()=>{const [y,m,dd]=$('day').value.split('-').map(Number);return new Date(y,m-1,dd);};
+$('day').onchange=()=>{if($('day').value){setDay(curDay());load();}};
+$('d-prev').onclick=()=>{const d=curDay();d.setDate(d.getDate()-1);setDay(d);load();};
+$('d-next').onclick=()=>{const d=curDay();d.setDate(d.getDate()+1);setDay(d);load();};
+$('d-today').onclick=()=>{setDay(new Date());load();};
+setDay(new Date());
 $('q').oninput=()=>mode==='chart'?render():renderList();
 mode=location.hash==='#chart'?'chart':'list';
 show();load();
