@@ -154,11 +154,12 @@
     </nav>
   </div>
 </header>
-<div class="tabbar"><nav class="tabs"><button id="m-list" class="on">목록</button><button id="m-chart">차트</button></nav></div>
+<div class="tabbar"><nav class="tabs"><button class="on">선석현황</button></nav></div>
 <main>
   <div class="pv" style="background:#e8f3ff;color:#1b64da">HBCT (허치슨부산 감만) 선석배정</div>
   <button id="go">새로고침</button>
   <input id="q" type="search" placeholder="배 이름 검색 (예: SKY, KMTC)" autocomplete="off">
+  <div class="seg" role="tablist" aria-label="보기 방식"><button id="m-chart">차트</button><button id="m-list" class="on">표</button></div>
   <div id="msg"></div>
   <div id="list" hidden></div>
   <div id="chartWrap"><div class="legend"><span class="lg Working">작업중</span><span class="lg Planned">예정</span><span class="lg Departed">출항</span><span class="lg now">지금</span></div>
