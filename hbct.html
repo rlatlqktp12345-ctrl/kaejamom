@@ -137,17 +137,6 @@
 .tabs button.sm { flex:.8; }
 .vbar.half b { word-break: keep-all; overflow-wrap: anywhere; font-size: 10.5px; }
 .ch-head div { font-size: 12.5px; }
-/* 표1: HBCT 사이트 원래 표 모양 (옆으로 밀어서 보기) */
-#table { background:#fff; border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.06); overflow:auto; max-height:75vh; }
-#table table { border-collapse:collapse; font-size:12.5px; white-space:nowrap; }
-#table th { position:sticky; top:0; z-index:2; background:#f2f4f6; color:var(--body); font-weight:700; padding:8px 8px; border-bottom:1px solid #e5e8eb; text-align:center; }
-#table td { padding:7px 8px; border-bottom:1px solid #f2f4f6; text-align:center; color:var(--ink); }
-#table th:first-child, #table td:first-child { position:sticky; left:0; background:inherit; z-index:1; text-align:left; font-weight:800; }
-#table th:first-child { z-index:3; background:#f2f4f6; }
-#table tr { background:#fff; }
-#table tr.Working { background:#fff0f0; } #table tr.Departed { color:#8b95a1; } #table tr.Departed td { color:#8b95a1; }
-#table tr.hitrow { background:#e8f3ff; }
-#table td.dt { font-variant-numeric:tabular-nums; }
 </style></head><body>
 <header class="gnb">
   <div class="container">
@@ -170,9 +159,8 @@
   <div class="pv" style="background:#e8f3ff;color:#1b64da">HBCT (허치슨부산 감만) 선석배정</div>
   <button id="go">새로고침</button>
   <input id="q" type="search" placeholder="배 이름 검색 (예: SKY, KMTC)" autocomplete="off">
-  <div class="seg" role="tablist" aria-label="보기 방식"><button id="m-chart">차트</button><button id="m-table">표1</button><button id="m-list" class="on">표2</button></div>
+  <div class="seg" role="tablist" aria-label="보기 방식"><button id="m-chart">차트</button><button id="m-list" class="on">표</button></div>
   <div id="msg"></div>
-  <div id="table" hidden></div>
   <div id="list" hidden></div>
   <div id="chartWrap"><div class="legend"><span class="lg Working">작업중</span><span class="lg Planned">예정</span><span class="lg Departed">출항</span><span class="lg now">지금</span></div>
   <div id="chart"></div>
@@ -301,30 +289,12 @@ function renderList(){
     c.onclick=()=>openInfo(r);box.append(c);
   });
 }
-function renderTable(){
-  const box=$('table');box.innerHTML='';
-  const q=$('q').value.trim().toUpperCase();
-  const rows=ROWS.filter(r=>!q||hit(r,q));
-  if(!rows.length){box.append(el('div','sub','해당하는 배가 없어요'));return;}
-  const t=el('table'),hd=el('tr');
-  ['선명','선석','Bitt F/A','접안예정','작업예정','출항예정','Closing','Port/STBD','IN/OUT','QC','선사','Route','터미널','선사항차'].forEach(h=>hd.append(el('th','',h)));
-  const th=el('thead');th.append(hd);t.append(th);
-  const tb=el('tbody');
-  const d=x=>x?x.slice(5,16):'';
-  rows.forEach(r=>{
-    const tr=el('tr',r.status);
-    [[r.name],[r.berth],[r.bitt],[d(r.etb),'dt'],[d(r.work),'dt'],[d(r.etd),'dt'],[d(r.closing),'dt'],[sideKo(r.side)],[`${r.in}/${r.out}`],[r.qc||'-'],[r.opr],[r.route],[r.code],[r.voy]]
-      .forEach(([v,c])=>tr.append(el('td',c||'',v)));
-    tr.onclick=()=>openInfo(r);tb.append(tr);
-  });
-  t.append(tb);box.append(t);
-}
 function show(){
-  $('chartWrap').hidden=mode!=='chart';$('list').hidden=mode!=='list';$('table').hidden=mode!=='table';
-  ['chart','table','list'].forEach(m=>$('m-'+m).classList.toggle('on',mode===m));
+  $('chartWrap').hidden=mode!=='chart';$('list').hidden=mode!=='list';
+  $('m-chart').classList.toggle('on',mode==='chart');$('m-list').classList.toggle('on',mode==='list');
   try{history.replaceState(null,'','#'+mode);}catch(e){}
   if(!ROWS.length)return;
-  draw();
+  mode==='chart'?render():renderList();
 }
 async function load(){
   $('go').disabled=true;$('msg').textContent='불러오는 중…';
@@ -340,10 +310,8 @@ async function load(){
 }
 $('m-chart').onclick=()=>{mode='chart';show();};
 $('m-list').onclick=()=>{mode='list';show();};
-$('m-table').onclick=()=>{mode='table';show();};
-function draw(){mode==='chart'?render():mode==='table'?renderTable():renderList();}
 $('go').onclick=load;
-$('q').oninput=()=>draw();
-mode=({'#chart':'chart','#table':'table'})[location.hash]||'list';
+$('q').oninput=()=>mode==='chart'?render():renderList();
+mode=location.hash==='#chart'?'chart':'list';
 show();load();
 </script></body></html>
