@@ -144,7 +144,7 @@
 .g-day { position:absolute; top:4px; font-size:12px; font-weight:800; color:var(--ink); padding-left:4px; border-left:1px solid #d1d6db; height:38px; }
 .g-hr { position:absolute; top:22px; font-size:10px; color:var(--muted); transform:translateX(-50%); }
 .g-row { position:relative; border-bottom:1px solid #eef0f3; }
-.g-lab { position:sticky; left:0; z-index:4; width:58px; height:100%; background:#fff; box-shadow:2px 0 4px rgba(0,0,0,.06); display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:800; border-right:1px solid #eef0f3; text-align:center; line-height:1.2; }
+.g-lab { position:sticky; left:0; z-index:4; width:58px; height:100%; background:#fff; box-shadow:2px 0 4px rgba(0,0,0,.06); display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding-left:6px; font-size:12.5px; font-weight:800; border-right:1px solid #eef0f3; text-align:center; line-height:1.2; }
 .g-track { position:absolute; left:58px; top:0; bottom:0; }
 .g-bar { position:absolute; border:0; border-radius:7px; color:#fff; font:inherit; text-align:left; padding:3px 6px; overflow:hidden; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,.12); }
 .g-bar b { display:block; font-size:12px; font-weight:800; overflow:hidden; text-overflow:ellipsis; }
@@ -154,6 +154,11 @@
 .g-grid { position:absolute; top:0; bottom:0; border-left:1px dashed #eef0f3; }
 .g-grid.day { border-left:1px solid #d1d6db; }
 #chart { overflow-x:auto; overflow-y:hidden; max-height:none; }
+.g-grp { font-size:9.5px; font-weight:700; color:var(--muted); }
+.g-no { font-size:13px; font-weight:800; }
+.g-ab { position:absolute; right:3px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:space-around; font-size:9px; font-weight:700; color:var(--muted); }
+.g-mid { position:absolute; left:0; right:0; top:50%; border-top:1px dashed #e5e8eb; }
+.g-row:nth-child(even) .g-track { background:#fafbfc; }
 </style></head><body>
 <header class="gnb">
   <div class="container">
@@ -232,7 +237,8 @@ function render(){
   const box=$('chart');box.innerHTML='';
   const PPH=9, ROWH=118, LW=58;
   const cs=[...new Set(ROWS.map(r=>MERGED(r.berth)))];
-  const cols=['감만1','1','2','3'].filter(c=>cs.includes(c)).concat(cs.filter(c=>!['감만1','1','2','3'].includes(c)).sort());
+  // HBCT 차트 순서: 신감만 1·2·3 → 감만 1
+  const cols=['1','2','3','감만1'].filter(c=>cs.includes(c)).concat(cs.filter(c=>!['감만1','1','2','3'].includes(c)).sort());
   if(!ROWS.length){box.append(el('div','sub','표시할 배가 없어요'));return;}
   const d0=new Date(Math.min(...ROWS.map(r=>toDate(r.etb)))),d1=new Date(Math.max(...ROWS.map(r=>toDate(r.etd))));
   const t0=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()),t1=new Date(d1.getFullYear(),d1.getMonth(),d1.getDate()+1);
@@ -248,9 +254,15 @@ function render(){
   const q=$('q').value.trim().toUpperCase();let hitX=null;
   cols.forEach(c=>{
     const row=el('div','g-row');row.style.height=ROWH+'px';
-    const lab=el('div','g-lab',/^\d+$/.test(c)?c+'선석':c);row.append(lab);
+    const lab=el('div','g-lab');
+    const no=c.replace(/^\D+/,'')||c;
+    lab.append(el('small','g-grp',/^\d+$/.test(c)?'신감만':'감만'));
+    lab.append(el('span','g-no',no+'선석'));
+    const ab=el('div','g-ab');ab.append(el('span','',no+'A'));ab.append(el('span','',no+'B'));lab.append(ab);
+    row.append(lab);
     const tr=el('div','g-track');tr.style.width=W+'px';
     for(let h=0;h<=hours;h+=6){const g=el('div','g-grid'+(new Date(t0.getTime()+h*3600000).getHours()===0?' day':''));g.style.left=h*PPH+'px';tr.append(g);}
+    const mid=el('div','g-mid');tr.append(mid);  // A/B 가운데 점선
     const list=ROWS.filter(r=>MERGED(r.berth)===c).sort((a,b)=>toDate(a.etb)-toDate(b.etb));
     // 위/아래 반: A는 위, B는 아래, 겹치면 나눔
     list.forEach(r=>{r._t=/ A$/.test(r.berth)?0:/ B$/.test(r.berth)?1:-1;});
