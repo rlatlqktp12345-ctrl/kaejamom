@@ -406,11 +406,17 @@ function workCard(v,i){
 async function loadWork(){
   $('wgo').disabled=true;$('wmsg').textContent='불러오는 중…';
   try{
-    const [data,names]=await Promise.all([
+    // 배 이름: HBCT 본선작업에는 코드만 있어서, HBCT 선석배정 표에서 코드로 찾아 붙임
+    // (며칠 전에 접안한 배는 오늘 표에 없어서 5일 전부터 표도 같이 봄)
+    const d5=new Date();d5.setDate(d5.getDate()-5);
+    const day5=`${d5.getFullYear()}${pad(d5.getMonth()+1)}${pad(d5.getDate())}`;
+    const [data,names,old]=await Promise.all([
       fetch(api('hbctwork')).then(r=>r.json()),
-      ROWS.length?Promise.resolve({ok:true,rows:ROWS}):fetch(api('hbct')).then(r=>r.json()).catch(()=>null)]);
+      ROWS.length?Promise.resolve({ok:true,rows:ROWS}):fetch(api('hbct')).then(r=>r.json()).catch(()=>null),
+      fetch(api('hbct','day='+day5)).then(r=>r.json()).catch(()=>null)]);
     if(!data.ok)throw new Error(data.error||'실패');
-    const nameOf={};if(names&&names.ok)names.rows.forEach(r=>{nameOf[r.code]=r.name;});
+    const nameOf={};
+    [old,names].forEach(n=>{if(n&&n.ok)n.rows.forEach(r=>{nameOf[r.code]=r.name;});});
     const vs=data.vessels.map(v=>({...v,name:nameOf[v.code]||''})).sort((a,b)=>(a.berth>b.berth?1:-1));
     const list=$('wlist');list.innerHTML='';vs.forEach((v,i)=>list.append(workCard(v,i)));
     const jump=$('wjump');jump.innerHTML='';
