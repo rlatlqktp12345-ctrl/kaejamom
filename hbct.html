@@ -160,12 +160,6 @@
 .g-mid { position:absolute; left:0; right:0; top:50%; border-top:1px dashed #e5e8eb; }
 .g-row:nth-child(even) .g-track { background:#fafbfc; }
 .daybar .dbox { min-height:44px; font-size:15px; }
-/* HBCT 사이트 색 그대로 (DEPARTURE 회색, BERTHING 노랑, PLAN 하늘) */
-.g-bar { background:#eef1f4; color:#191f28; border:1px solid #d1d6db; }
-.lg.DEPARTURE::before { background:#CCCCCC; } .lg.BERTHING::before { background:#FFFF99; border:1px solid #d6d66a; } .lg.PLAN::before { background:#CCFFFF; border:1px solid #8fd3d3; }
-.g-bar.DEPARTURE { background:#CCCCCC; color:#191f28; } .g-bar.BERTHING { background:#FFFF99; color:#191f28; border:1px solid #d6d66a; } .g-bar.PLAN { background:#CCFFFF; color:#191f28; border:1px solid #8fd3d3; }
-.card.DEPARTURE { background:#f2f2f2; border-left-color:#CCCCCC; } .card.BERTHING { background:#ffffe6; border-left-color:#e6e65c; } .card.PLAN { background:#f0ffff; border-left-color:#7fd6d6; }
-.DEPARTURE .status, .BERTHING .status, .PLAN .status { color:#4e5968; }
 </style></head><body>
 <header class="gnb">
   <div class="container">
@@ -203,7 +197,7 @@
   <div class="seg" role="tablist" aria-label="보기 방식"><button id="m-chart">차트</button><button id="m-list" class="on">표</button></div>
   <div id="msg"></div>
   <div id="list" hidden></div>
-  <div id="chartWrap"><div class="legend"><span class="lg DEPARTURE">DEPARTURE</span><span class="lg BERTHING">BERTHING</span><span class="lg PLAN">PLAN</span><span class="lg now">지금</span></div>
+  <div id="chartWrap"><div class="legend"><span class="lg Working">작업중</span><span class="lg Planned">예정</span><span class="lg Departed">출항</span><span class="lg now">지금</span></div>
   <div id="chart"></div>
   <div class="sub" style="text-align:center;margin-top:6px">배를 누르면 자세한 정보가 나와요</div></div>
 </main>
@@ -218,7 +212,7 @@ const pad=n=>String(n).padStart(2,'0');
 const toDate=s=>{const m=s.match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/);return new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]);};
 const hm=s=>s.slice(11,16);
 const sideKo=x=>({STBD:'우현',Port:'좌현'}[x]||x);
-const statusKo={DEPARTURE:'DEPARTURE',BERTHING:'BERTHING',PLAN:'PLAN'};  // HBCT 사이트 상태 그대로
+const statusKo={Working:'작업중',Planned:'예정',Departed:'출항'};
 // 선석: '감만1 A' / '감만1 B' / '감만1' 은 한 칸(감만1), 1·2·3은 각각 한 칸
 const colOf=b=>b.startsWith('감만1')?'감만1':b;
 let COLS=['감만1','1','2','3'];
@@ -226,6 +220,7 @@ function prep(){
   NOW=new Date();
   ROWS.forEach(r=>{
     const s=toDate(r.etb),e=toDate(r.etd);
+    r.status=e<NOW?'Departed':(s<=NOW?'Working':'Planned');
     const [f,a]=(r.bitt||'0/0').split('/').map(Number); r.bf=f||0; r.ba=a||0;
   });
   ROWS=ROWS.filter(r=>r.etb&&r.etd);
@@ -302,7 +297,7 @@ function render(){
     row.append(tr);inn.append(row);
   });
   box.append(inn);
-  const wk=ROWS.filter(r=>r.status==='BERTHING').map(r=>x(toDate(r.etb)));
+  const wk=ROWS.filter(r=>r.status==='Working').map(r=>x(toDate(r.etb)));
   box.scrollLeft=Math.max(0,hitX!==null?hitX-8:(wk.length?Math.min(...wk)-8:x(NOW)-60));  // 작업 중인 배 이름이 보이게
 }
 function openInfo(r){
