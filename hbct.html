@@ -154,7 +154,7 @@
     </nav>
   </div>
 </header>
-<div class="tabbar"><nav class="tabs"><button id="m-chart" class="on">차트</button><button id="m-list">목록</button></nav></div>
+<div class="tabbar"><nav class="tabs"><button id="m-list" class="on">목록</button><button id="m-chart">차트</button></nav></div>
 <main>
   <div class="pv" style="background:#e8f3ff;color:#1b64da">HBCT (허치슨부산 감만) 선석배정</div>
   <button id="go">새로고침</button>
@@ -169,7 +169,7 @@
 <script>
 const SUPABASE = 'https://mmwrzjimxoqccecwmxop.supabase.co/functions/v1/tally';
 const api = (name) => `${SUPABASE}/${name}?forceFunctionRegion=ap-northeast-2`;
-let ROWS = [], NOW = new Date(), FETCHED = null, mode = 'chart';
+let ROWS = [], NOW = new Date(), FETCHED = null, mode = 'list';
 const $ = id => document.getElementById(id);
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
 const pad=n=>String(n).padStart(2,'0');
@@ -311,6 +311,6 @@ $('m-chart').onclick=()=>{mode='chart';show();};
 $('m-list').onclick=()=>{mode='list';show();};
 $('go').onclick=load;
 $('q').oninput=()=>mode==='chart'?render():renderList();
-mode=location.hash==='#list'?'list':'chart';
+mode=location.hash==='#chart'?'chart':'list';
 show();load();
 </script></body></html>
